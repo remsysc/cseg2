@@ -12,6 +12,7 @@ namespace Clearance.Runtime
         [SerializeField] private TMP_Text statusText;
         [SerializeField] private TMP_Text promptText;
         [SerializeField] private TMP_Text feedbackText;
+        [SerializeField] private bool showDebugStatus;
 
         private void OnEnable()
         {
@@ -22,6 +23,7 @@ namespace Clearance.Runtime
         {
             Debug.Assert(session != null, "DebugHudView requires a GameSession reference.");
             Debug.Assert(statusText != null, "DebugHudView requires a statusText reference.");
+            ApplyDebugVisibility();
             RefreshStatus();
             RefreshPrompt(interactor != null ? interactor.CurrentTarget : null);
             RefreshFeedback(interactor != null ? interactor.LastFeedback : string.Empty);
@@ -36,6 +38,18 @@ namespace Clearance.Runtime
         {
 #if UNITY_EDITOR
             if (session == null || session.State == null || Keyboard.current == null)
+            {
+                return;
+            }
+
+            if (Keyboard.current.f12Key.wasPressedThisFrame || Keyboard.current.backquoteKey.wasPressedThisFrame)
+            {
+                showDebugStatus = !showDebugStatus;
+                ApplyDebugVisibility();
+                RefreshStatus();
+            }
+
+            if (!showDebugStatus)
             {
                 return;
             }
@@ -71,9 +85,18 @@ namespace Clearance.Runtime
             promptText = promptLabel;
             feedbackText = feedbackLabel;
             Subscribe();
+            ApplyDebugVisibility();
             RefreshStatus();
             RefreshPrompt(interactor != null ? interactor.CurrentTarget : null);
             RefreshFeedback(interactor != null ? interactor.LastFeedback : string.Empty);
+        }
+
+        private void ApplyDebugVisibility()
+        {
+            if (statusText != null)
+            {
+                statusText.gameObject.SetActive(showDebugStatus);
+            }
         }
 
         private void Subscribe()
