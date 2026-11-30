@@ -1,0 +1,19 @@
+{
+    "name": "Clearance.Editor",
+    "rootNamespace": "Clearance.Editor",
+    "references": [
+        "Clearance.Core",
+        "Clearance.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
