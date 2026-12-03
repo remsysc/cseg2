@@ -106,6 +106,7 @@ namespace Clearance.Runtime
                 session.ClockChanged += HandleClockChanged;
                 session.AttentionChanged += HandleAttentionChanged;
                 session.StampEarned += HandleStampEarned;
+                session.FlagSet += HandleFlagSet;
                 session.ChaseTriggered += HandleChaseOrLate;
                 session.BecameLate += HandleChaseOrLate;
             }
@@ -124,6 +125,7 @@ namespace Clearance.Runtime
                 session.ClockChanged -= HandleClockChanged;
                 session.AttentionChanged -= HandleAttentionChanged;
                 session.StampEarned -= HandleStampEarned;
+                session.FlagSet -= HandleFlagSet;
                 session.ChaseTriggered -= HandleChaseOrLate;
                 session.BecameLate -= HandleChaseOrLate;
             }
@@ -139,6 +141,12 @@ namespace Clearance.Runtime
         private void HandleAttentionChanged(int _) => RefreshStatus();
         private void HandleStampEarned(int _, QuestStage __) => RefreshStatus();
         private void HandleChaseOrLate() => RefreshStatus();
+
+        private void HandleFlagSet(RunFlag _)
+        {
+            RefreshStatus();
+            RefreshPrompt(interactor != null ? interactor.CurrentTarget : null);
+        }
 
         private void RefreshStatus()
         {

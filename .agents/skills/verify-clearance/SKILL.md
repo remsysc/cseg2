@@ -75,7 +75,7 @@ Healthy requirements:
 
 Drive gameplay through real Input System events (`StateEvent` inside a single batched `script eval --file` script), not internal C# setters (`PlayerMotor.SetInputOverride`, `RunState.EarnStamp`, etc.), unless a feature explicitly documents an Editor hotkey (`F1`/`F2`/`F3`/`F12`).
 
-- Batch multi-step movement, key holds, `await Wait.Until(...)` positioning, and state reads into **one** scratch `.cs` script executed in a single `script eval --file` call (calling `InputSystem.Update()` after each movement/button `StateEvent`, and clearing movement keys in `finally` to prevent stuck keys). Note: `runtime simulate_key` is only suitable for one-shot held-input actions (`interactAction` / `PlayerMotor`), not multi-step walks or `wasPressedThisFrame` checks (`DebugHudView`).
+- Batch multi-step movement, key holds, `await Wait.Until(...)` positioning, and state reads into **one** scratch `.cs` script executed in a single `script eval --file` call (calling `InputSystem.Update()` after each movement/button `StateEvent`, and clearing movement keys in `finally` to prevent stuck keys). Set `Application.runInBackground = true;` at the top of the script so an unfocused GUI Editor keeps ticking, and bound holds using `Time.time - t0 >= seconds` (with an explicit `timeoutMs` argument on `Wait.Until`) rather than counting predicate invocations. Note: `runtime simulate_key` is only suitable for one-shot held-input actions (`interactAction` / `PlayerMotor`), not multi-step walks or `wasPressedThisFrame` checks (`DebugHudView`).
 
 ```bash
 unity command script eval --project-path /home/rem/Desktop/unity/cseg2 --format json -- --file /path/to/scratch/DriveFeature.cs
@@ -108,7 +108,7 @@ unity test /home/rem/Desktop/unity/cseg2 --mode EditMode --output /home/rem/Desk
 unity test /home/rem/Desktop/unity/cseg2 --mode PlayMode --output /home/rem/Desktop/unity/cseg2/Logs/verify-clearance/playmode.xml -- -nographics
 ```
 
-- **Proof standards:** Exercise the real user input path (`runtime simulate_key`), inspect the rendered PNG and state output, verify both UI feedback and world/door/session side effects, and never weaken a failing assertion to pass.
+- **Proof standards:** Exercise the real user input path (`runtime simulate_key` or `StateEvent`), inspect the rendered PNG and state output, verify both UI feedback and world/door/session side effects, and never weaken a failing assertion to pass. When verifying a newly built or modified `Tilemap` scene, include a live push against a wall collider asserting zero displacement past the boundary rather than testing open-floor traversal alone.
 
 ## 5. Cleanup
 

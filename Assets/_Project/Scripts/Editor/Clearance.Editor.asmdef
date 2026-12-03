@@ -3,7 +3,12 @@
     "rootNamespace": "Clearance.Editor",
     "references": [
         "Clearance.Core",
-        "Clearance.Runtime"
+        "Clearance.Runtime",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.2D.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

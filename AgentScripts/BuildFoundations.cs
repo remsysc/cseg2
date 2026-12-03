@@ -1,4 +1,5 @@
 using System.IO;
+using Clearance.Editor;
 using Clearance.Runtime;
 using TMPro;
 using UnityEditor;
@@ -31,43 +32,63 @@ public static class BuildFoundations
     private struct IsoAssets
     {
         public Tile WoodTile;
+        public Tile WoodHallTile;
         public Tile KitchenTile;
         public Tile ConcreteTile;
         public Tile GrassTile;
+        public Tile SteppingStoneTile;
+        public Tile PuddleTile;
         public Tile RugTile;
+        public Tile RugRunnerTile;
         public Tile HouseWallTile;
+        public Tile KitchenWallTile;
         public Tile WindowWallTile;
+        public Tile WindowWallNeTile;
         public Tile CutawayWallTile;
+        public Tile RailingWallTile;
         public Tile FenceWallTile;
         public Sprite DoorSingleSprite;
         public Sprite DoorLockedSprite;
         public Sprite LunaSprite;
         public Sprite BedSprite;
+        public Sprite NightstandSprite;
         public Sprite DeskSprite;
+        public Sprite ChairSprite;
+        public Sprite BookshelfSprite;
         public Sprite WardrobeSprite;
+        public Sprite LaundryBasketSprite;
+        public Sprite ElectricFanSprite;
         public Sprite BagSprite;
         public Sprite StairsDownSprite;
         public Sprite StairsUpSprite;
+        public Sprite HallCabinetSprite;
+        public Sprite ShoeRackSprite;
         public Sprite SofaSprite;
+        public Sprite CoffeeTableSprite;
+        public Sprite TvConsoleSprite;
+        public Sprite FloorLampSprite;
         public Sprite KitchenCounterSprite;
+        public Sprite KitchenSinkSprite;
+        public Sprite KitchenStoveSprite;
         public Sprite DiningTableSprite;
         public Sprite FridgeSprite;
         public Sprite MedalsSprite;
         public Sprite RadioSprite;
         public Sprite FaucetTimbaSprite;
+        public Sprite WashBasinSprite;
         public Sprite ClotheslineSprite;
         public Sprite PottedPlantSprite;
+        public Sprite GardenCrateSprite;
     }
 
     public static int BuildAll()
     {
         EnsureDirectories();
         EnsureTmpEssentials();
-        CreateGreyboxAssets();
+        HouseGreyboxBuilder.RebuildHouse();
 
         BuildPlaceholderScene(TitleScenePath, "LAST DAY CLEARANCE\n(Title Scene Placeholder)");
         BuildPlaceholderScene(EndingScenePath, "ENDING\n(Ending Scene Placeholder)");
-        BuildHouseScene();
 
         EditorBuildSettings.scenes = new[]
         {
@@ -80,6 +101,11 @@ public static class BuildFoundations
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         return 0;
+    }
+
+    public static void RebuildHouseOnly()
+    {
+        HouseGreyboxBuilder.RebuildHouse();
     }
 
     private static void EnsureDirectories()
@@ -109,104 +135,135 @@ public static class BuildFoundations
     {
         Sprite woodFloor = SaveFloorTileSprite(
             "IsoTileWood",
-            new Color32(108, 86, 74, 255),
-            new Color32(92, 72, 62, 255),
-            new Color32(64, 50, 48, 255),
-            true);
+            new Color32(114, 90, 76, 255),
+            new Color32(96, 74, 62, 255),
+            new Color32(68, 52, 46, 255),
+            FloorPattern.WoodPlanks);
+        Sprite woodHallFloor = SaveFloorTileSprite(
+            "IsoTileWoodHall",
+            new Color32(94, 76, 68, 255),
+            new Color32(78, 62, 56, 255),
+            new Color32(56, 44, 42, 255),
+            FloorPattern.WoodPlanks);
         Sprite kitchenFloor = SaveFloorTileSprite(
             "IsoTileKitchen",
-            new Color32(144, 148, 146, 255),
-            new Color32(126, 132, 132, 255),
-            new Color32(84, 88, 94, 255),
-            false);
+            new Color32(148, 150, 144, 255),
+            new Color32(124, 130, 128, 255),
+            new Color32(82, 86, 92, 255),
+            FloorPattern.CheckerTile);
         Sprite concreteFloor = SaveFloorTileSprite(
             "IsoTileConcrete",
             new Color32(98, 102, 110, 255),
-            new Color32(86, 90, 98, 255),
+            new Color32(84, 88, 96, 255),
             new Color32(58, 62, 70, 255),
-            false);
+            FloorPattern.SubtleStone);
         Sprite grassFloor = SaveFloorTileSprite(
             "IsoTileGrass",
-            new Color32(56, 82, 68, 255),
-            new Color32(46, 70, 58, 255),
+            new Color32(54, 78, 66, 255),
+            new Color32(44, 66, 56, 255),
             new Color32(34, 52, 46, 255),
-            false);
-        Sprite rugFloor = SaveFloorTileSprite(
+            FloorPattern.GrassTufts);
+        Sprite steppingStoneFloor = SaveSteppingStoneTileSprite("IsoTileSteppingStone");
+        Sprite puddleFloor = SavePuddleTileSprite("IsoTilePuddle");
+        Sprite rugFloor = SaveRugTileSprite(
             "IsoTileRug",
-            new Color32(106, 58, 66, 255),
-            new Color32(88, 46, 54, 255),
-            new Color32(62, 34, 42, 255),
-            false);
+            new Color32(112, 60, 68, 255),
+            new Color32(138, 86, 78, 255),
+            new Color32(68, 36, 44, 255));
+        Sprite rugRunnerFloor = SaveRugTileSprite(
+            "IsoTileRugRunner",
+            new Color32(78, 64, 86, 255),
+            new Color32(106, 88, 112, 255),
+            new Color32(48, 40, 56, 255));
 
-        Sprite houseWall = SaveWallBlockSprite(
+        Sprite houseWall = SaveTallWallBlockSprite(
             "IsoWallHouse",
-            34,
-            new Color32(146, 142, 134, 255),
-            new Color32(174, 170, 158, 255),
-            new Color32(144, 140, 132, 255),
-            new Color32(84, 98, 96, 255),
+            44,
+            new Color32(132, 128, 122, 255),
+            new Color32(174, 168, 156, 255),
+            new Color32(146, 140, 130, 255),
+            new Color32(84, 98, 98, 255),
+            new Color32(62, 48, 44, 255),
             IndigoOutline);
-        Sprite windowWall = SaveWindowWallSprite("IsoWallWindow");
+        Sprite kitchenWall = SaveTallWallBlockSprite(
+            "IsoWallKitchen",
+            44,
+            new Color32(130, 132, 128, 255),
+            new Color32(168, 170, 164, 255),
+            new Color32(142, 144, 140, 255),
+            new Color32(116, 126, 124, 255),
+            new Color32(72, 74, 78, 255),
+            IndigoOutline);
+        Sprite windowWall = SaveWindowWallSprite("IsoWallWindow", false);
+        Sprite windowWallNe = SaveWindowWallSprite("IsoWallWindowNE", true);
         Sprite cutawayWall = SaveWallBlockSprite(
             "IsoWallCutaway",
-            7,
-            new Color32(92, 90, 96, 255),
-            new Color32(72, 70, 78, 255),
-            new Color32(56, 54, 62, 255),
-            new Color32(56, 54, 62, 255),
+            8,
+            new Color32(84, 82, 92, 255),
+            new Color32(66, 64, 74, 255),
+            new Color32(52, 50, 60, 255),
+            new Color32(42, 40, 50, 255),
             IndigoOutline);
-        Sprite fenceWall = SaveWallBlockSprite(
-            "IsoWallFence",
-            24,
-            new Color32(114, 118, 126, 255),
-            new Color32(96, 100, 108, 255),
-            new Color32(76, 80, 88, 255),
-            new Color32(64, 68, 76, 255),
-            IndigoOutline);
+        Sprite railingWall = SaveRailingWallSprite("IsoWallRailing");
+        Sprite fenceWall = SaveFenceWallSprite("IsoWallFence");
 
         SaveWallBlockSprite(
             "IsoDoorSingle",
-            10,
+            12,
             new Color32(124, 92, 74, 255),
             new Color32(102, 74, 58, 255),
             new Color32(84, 60, 48, 255),
             new Color32(68, 48, 40, 255),
             IndigoOutline);
-        SaveWallBlockSprite(
-            "PropDoorLocked",
-            34,
-            new Color32(138, 104, 82, 255),
-            new Color32(112, 82, 64, 255),
-            new Color32(92, 66, 52, 255),
-            new Color32(74, 52, 42, 255),
-            IndigoOutline);
+        SaveLockedDoorSprite("PropDoorLocked");
 
         SaveLunaSprite("CharLuna");
         SaveBedSprite("PropBed");
+        SaveNightstandSprite("PropNightstand");
         SaveDeskSprite("PropDesk");
+        SaveChairSprite("PropChair");
+        SaveBookshelfSprite("PropBookshelf");
         SaveWardrobeSprite("PropWardrobe");
+        SaveLaundryBasketSprite("PropLaundryBasket");
+        SaveElectricFanSprite("PropElectricFan");
         SaveBagSprite("PropBag");
         SaveStairsSprite("PropStairsDown", true);
         SaveStairsSprite("PropStairsUp", false);
+        SaveHallCabinetSprite("PropHallCabinet");
+        SaveShoeRackSprite("PropShoeRack");
         SaveSofaSprite("PropSofa");
+        SaveCoffeeTableSprite("PropCoffeeTable");
+        SaveTvConsoleSprite("PropTvConsole");
+        SaveFloorLampSprite("PropFloorLamp");
         SaveKitchenCounterSprite("PropKitchenCounter");
+        SaveKitchenSinkSprite("PropKitchenSink");
+        SaveKitchenStoveSprite("PropKitchenStove");
         SaveDiningTableSprite("PropDiningTable");
         SaveFridgeSprite("PropFridge");
         SaveMedalsSprite("PropMedals");
         SaveRadioSprite("PropRadio");
         SaveFaucetTimbaSprite("PropFaucetTimba");
+        SaveWashBasinSprite("PropWashBasin");
         SaveClotheslineSprite("PropClothesline");
         SavePottedPlantSprite("PropPottedPlant");
+        SaveGardenCrateSprite("PropGardenCrate");
 
         CreateOrUpdateTile("Tile_Wood", woodFloor, Tile.ColliderType.None);
+        CreateOrUpdateTile("Tile_WoodHall", woodHallFloor, Tile.ColliderType.None);
         CreateOrUpdateTile("Tile_Kitchen", kitchenFloor, Tile.ColliderType.None);
         CreateOrUpdateTile("Tile_Concrete", concreteFloor, Tile.ColliderType.None);
         CreateOrUpdateTile("Tile_Grass", grassFloor, Tile.ColliderType.None);
+        CreateOrUpdateTile("Tile_SteppingStone", steppingStoneFloor, Tile.ColliderType.None);
+        CreateOrUpdateTile("Tile_Puddle", puddleFloor, Tile.ColliderType.None);
         CreateOrUpdateTile("Tile_Rug", rugFloor, Tile.ColliderType.None);
+        CreateOrUpdateTile("Tile_RugRunner", rugRunnerFloor, Tile.ColliderType.None);
 
         CreateOrUpdateTile("Tile_WallHouse", houseWall, Tile.ColliderType.Grid);
+        CreateOrUpdateTile("Tile_WallKitchen", kitchenWall, Tile.ColliderType.Grid);
         CreateOrUpdateTile("Tile_WallWindow", windowWall, Tile.ColliderType.Grid);
+        CreateOrUpdateTile("Tile_WallWindowNE", windowWallNe, Tile.ColliderType.Grid);
         CreateOrUpdateTile("Tile_WallCutaway", cutawayWall, Tile.ColliderType.Grid);
+        CreateOrUpdateTile("Tile_WallRailing", railingWall, Tile.ColliderType.Grid);
         CreateOrUpdateTile("Tile_WallFence", fenceWall, Tile.ColliderType.Grid);
 
         AssetDatabase.SaveAssets();
@@ -218,32 +275,53 @@ public static class BuildFoundations
         return new IsoAssets
         {
             WoodTile = LoadTile("Tile_Wood"),
+            WoodHallTile = LoadTile("Tile_WoodHall"),
             KitchenTile = LoadTile("Tile_Kitchen"),
             ConcreteTile = LoadTile("Tile_Concrete"),
             GrassTile = LoadTile("Tile_Grass"),
+            SteppingStoneTile = LoadTile("Tile_SteppingStone"),
+            PuddleTile = LoadTile("Tile_Puddle"),
             RugTile = LoadTile("Tile_Rug"),
+            RugRunnerTile = LoadTile("Tile_RugRunner"),
             HouseWallTile = LoadTile("Tile_WallHouse"),
+            KitchenWallTile = LoadTile("Tile_WallKitchen"),
             WindowWallTile = LoadTile("Tile_WallWindow"),
+            WindowWallNeTile = LoadTile("Tile_WallWindowNE"),
             CutawayWallTile = LoadTile("Tile_WallCutaway"),
+            RailingWallTile = LoadTile("Tile_WallRailing"),
             FenceWallTile = LoadTile("Tile_WallFence"),
             DoorSingleSprite = LoadGreyboxSprite("IsoDoorSingle"),
             DoorLockedSprite = LoadGreyboxSprite("PropDoorLocked"),
             LunaSprite = LoadGreyboxSprite("CharLuna"),
             BedSprite = LoadGreyboxSprite("PropBed"),
+            NightstandSprite = LoadGreyboxSprite("PropNightstand"),
             DeskSprite = LoadGreyboxSprite("PropDesk"),
+            ChairSprite = LoadGreyboxSprite("PropChair"),
+            BookshelfSprite = LoadGreyboxSprite("PropBookshelf"),
             WardrobeSprite = LoadGreyboxSprite("PropWardrobe"),
+            LaundryBasketSprite = LoadGreyboxSprite("PropLaundryBasket"),
+            ElectricFanSprite = LoadGreyboxSprite("PropElectricFan"),
             BagSprite = LoadGreyboxSprite("PropBag"),
             StairsDownSprite = LoadGreyboxSprite("PropStairsDown"),
             StairsUpSprite = LoadGreyboxSprite("PropStairsUp"),
+            HallCabinetSprite = LoadGreyboxSprite("PropHallCabinet"),
+            ShoeRackSprite = LoadGreyboxSprite("PropShoeRack"),
             SofaSprite = LoadGreyboxSprite("PropSofa"),
+            CoffeeTableSprite = LoadGreyboxSprite("PropCoffeeTable"),
+            TvConsoleSprite = LoadGreyboxSprite("PropTvConsole"),
+            FloorLampSprite = LoadGreyboxSprite("PropFloorLamp"),
             KitchenCounterSprite = LoadGreyboxSprite("PropKitchenCounter"),
+            KitchenSinkSprite = LoadGreyboxSprite("PropKitchenSink"),
+            KitchenStoveSprite = LoadGreyboxSprite("PropKitchenStove"),
             DiningTableSprite = LoadGreyboxSprite("PropDiningTable"),
             FridgeSprite = LoadGreyboxSprite("PropFridge"),
             MedalsSprite = LoadGreyboxSprite("PropMedals"),
             RadioSprite = LoadGreyboxSprite("PropRadio"),
             FaucetTimbaSprite = LoadGreyboxSprite("PropFaucetTimba"),
+            WashBasinSprite = LoadGreyboxSprite("PropWashBasin"),
             ClotheslineSprite = LoadGreyboxSprite("PropClothesline"),
-            PottedPlantSprite = LoadGreyboxSprite("PropPottedPlant")
+            PottedPlantSprite = LoadGreyboxSprite("PropPottedPlant"),
+            GardenCrateSprite = LoadGreyboxSprite("PropGardenCrate")
         };
     }
 
@@ -357,7 +435,7 @@ public static class BuildFoundations
 
         Vector3 spawnPosition = grid.GetCellCenterWorld(new Vector3Int(4, 7, 0));
         GameObject playerObject = CreateIsometricPlayer(spawnPosition, assets.LunaSprite, litMaterial, session, inputActions, out PlayerInteractor interactor);
-        CreateIsometricCamera(playerObject.transform, new Color(0.05f, 0.05f, 0.08f, 1f));
+        CreateIsometricCamera(playerObject.transform, new Color(0.04f, 0.04f, 0.07f, 1f));
         CreateDebugHud(session, interactor);
 
         FinalizeTilemaps(scene, floorTilemap, wallTilemap, wallCollider, wallComposite);
@@ -366,15 +444,15 @@ public static class BuildFoundations
 
     private static void BuildSecondFloor(Tilemap floorTilemap, Tilemap wallTilemap, IsoAssets assets)
     {
-        for (int x = 1; x <= 16; x++)
+        for (int x = 1; x <= 7; x++)
         {
-            for (int y = 1; y <= 12; y++)
+            for (int y = 2; y <= 11; y++)
             {
                 floorTilemap.SetTile(new Vector3Int(x, y, 0), assets.WoodTile);
             }
         }
 
-        for (int x = 3; x <= 6; x++)
+        for (int x = 3; x <= 5; x++)
         {
             for (int y = 5; y <= 8; y++)
             {
@@ -382,35 +460,81 @@ public static class BuildFoundations
             }
         }
 
-        for (int x = 11; x <= 14; x++)
+        for (int y = 5; y <= 7; y++)
         {
-            for (int y = 4; y <= 8; y++)
+            floorTilemap.SetTile(new Vector3Int(8, y, 0), assets.WoodHallTile);
+        }
+
+        for (int x = 9; x <= 14; x++)
+        {
+            for (int y = 5; y <= 10; y++)
             {
-                floorTilemap.SetTile(new Vector3Int(x, y, 0), assets.RugTile);
+                floorTilemap.SetTile(new Vector3Int(x, y, 0), assets.WoodHallTile);
             }
         }
 
-        for (int x = 0; x <= 17; x++)
+        for (int x = 12; x <= 14; x++)
         {
-            Tile backTile = (x == 4 || x == 12) ? assets.WindowWallTile : assets.HouseWallTile;
-            wallTilemap.SetTile(new Vector3Int(x, 13, 0), backTile);
-            wallTilemap.SetTile(new Vector3Int(x, 0, 0), assets.CutawayWallTile);
+            for (int y = 3; y <= 4; y++)
+            {
+                floorTilemap.SetTile(new Vector3Int(x, y, 0), assets.WoodHallTile);
+            }
         }
 
-        for (int y = 1; y <= 12; y++)
+        for (int x = 9; x <= 13; x++)
+        {
+            for (int y = 7; y <= 8; y++)
+            {
+                floorTilemap.SetTile(new Vector3Int(x, y, 0), assets.RugRunnerTile);
+            }
+        }
+
+        for (int x = 0; x <= 8; x++)
+        {
+            Tile backTile = (x == 3 || x == 6) ? assets.WindowWallTile : assets.HouseWallTile;
+            wallTilemap.SetTile(new Vector3Int(x, 12, 0), backTile);
+            wallTilemap.SetTile(new Vector3Int(x, 1, 0), assets.CutawayWallTile);
+        }
+
+        for (int y = 2; y <= 11; y++)
         {
             wallTilemap.SetTile(new Vector3Int(0, y, 0), assets.CutawayWallTile);
-            wallTilemap.SetTile(new Vector3Int(17, y, 0), assets.HouseWallTile);
         }
 
-        for (int y = 1; y <= 4; y++)
+        for (int y = 2; y <= 4; y++)
         {
-            wallTilemap.SetTile(new Vector3Int(9, y, 0), assets.CutawayWallTile);
+            wallTilemap.SetTile(new Vector3Int(8, y, 0), assets.CutawayWallTile);
         }
 
-        for (int y = 9; y <= 12; y++)
+        for (int y = 8; y <= 11; y++)
         {
-            wallTilemap.SetTile(new Vector3Int(9, y, 0), assets.HouseWallTile);
+            wallTilemap.SetTile(new Vector3Int(8, y, 0), assets.HouseWallTile);
+        }
+
+        for (int x = 9; x <= 15; x++)
+        {
+            Tile hallBackTile = (x == 11) ? assets.WindowWallTile : assets.HouseWallTile;
+            wallTilemap.SetTile(new Vector3Int(x, 11, 0), hallBackTile);
+        }
+
+        for (int y = 2; y <= 10; y++)
+        {
+            Tile eastTile = (y == 6) ? assets.WindowWallNeTile : assets.HouseWallTile;
+            wallTilemap.SetTile(new Vector3Int(15, y, 0), eastTile);
+        }
+
+        for (int x = 9; x <= 10; x++)
+        {
+            wallTilemap.SetTile(new Vector3Int(x, 4, 0), assets.CutawayWallTile);
+        }
+
+        wallTilemap.SetTile(new Vector3Int(11, 4, 0), assets.RailingWallTile);
+        wallTilemap.SetTile(new Vector3Int(11, 3, 0), assets.RailingWallTile);
+        wallTilemap.SetTile(new Vector3Int(11, 2, 0), assets.CutawayWallTile);
+
+        for (int x = 12; x <= 14; x++)
+        {
+            wallTilemap.SetTile(new Vector3Int(x, 2, 0), assets.CutawayWallTile);
         }
     }
 
@@ -420,30 +544,32 @@ public static class BuildFoundations
 
         for (int x = x0 + 1; x <= x0 + 10; x++)
         {
-            for (int y = 1; y <= 11; y++)
+            for (int y = 2; y <= 10; y++)
             {
                 floorTilemap.SetTile(new Vector3Int(x, y, 0), assets.WoodTile);
             }
         }
 
+        floorTilemap.SetTile(new Vector3Int(x0 + 1, 4, 0), assets.ConcreteTile);
+        floorTilemap.SetTile(new Vector3Int(x0 + 2, 4, 0), assets.ConcreteTile);
+
         for (int x = x0 + 4; x <= x0 + 7; x++)
         {
-            for (int y = 4; y <= 7; y++)
+            for (int y = 5; y <= 8; y++)
             {
                 floorTilemap.SetTile(new Vector3Int(x, y, 0), assets.RugTile);
             }
         }
 
-        for (int x = x0 + 11; x <= x0 + 20; x++)
+        for (int y = 5; y <= 7; y++)
         {
-            for (int y = 1; y <= 11; y++)
-            {
-                if (x == x0 + 11 && (y <= 3 || y >= 8))
-                {
-                    floorTilemap.SetTile(new Vector3Int(x, y, 0), assets.WoodTile);
-                    continue;
-                }
+            floorTilemap.SetTile(new Vector3Int(x0 + 11, y, 0), assets.WoodTile);
+        }
 
+        for (int x = x0 + 12; x <= x0 + 20; x++)
+        {
+            for (int y = 2; y <= 11; y++)
+            {
                 floorTilemap.SetTile(new Vector3Int(x, y, 0), assets.KitchenTile);
             }
         }
@@ -453,41 +579,56 @@ public static class BuildFoundations
             floorTilemap.SetTile(new Vector3Int(x0 + 21, y, 0), assets.ConcreteTile);
         }
 
-        for (int x = x0 + 22; x <= x0 + 30; x++)
+        for (int x = x0 + 22; x <= x0 + 29; x++)
         {
-            for (int y = 1; y <= 11; y++)
+            for (int y = 2; y <= 11; y++)
             {
-                bool isPatio = x <= x0 + 28 && y >= 3 && y <= 9;
+                bool isPatio = x <= x0 + 25 && y >= 4 && y <= 9;
                 floorTilemap.SetTile(new Vector3Int(x, y, 0), isPatio ? assets.ConcreteTile : assets.GrassTile);
             }
         }
 
-        for (int x = x0; x <= x0 + 21; x++)
+        floorTilemap.SetTile(new Vector3Int(x0 + 24, 5, 0), assets.PuddleTile);
+        floorTilemap.SetTile(new Vector3Int(x0 + 26, 8, 0), assets.SteppingStoneTile);
+        floorTilemap.SetTile(new Vector3Int(x0 + 27, 8, 0), assets.SteppingStoneTile);
+        floorTilemap.SetTile(new Vector3Int(x0 + 26, 4, 0), assets.SteppingStoneTile);
+        floorTilemap.SetTile(new Vector3Int(x0 + 27, 4, 0), assets.SteppingStoneTile);
+
+        for (int x = x0; x <= x0 + 11; x++)
         {
-            Tile backTile = (x == x0 + 6 || x == x0 + 16) ? assets.WindowWallTile : assets.HouseWallTile;
-            wallTilemap.SetTile(new Vector3Int(x, 12, 0), backTile);
-            wallTilemap.SetTile(new Vector3Int(x, 0, 0), assets.CutawayWallTile);
+            Tile salaBackTile = (x == x0 + 4 || x == x0 + 7) ? assets.WindowWallTile : assets.HouseWallTile;
+            wallTilemap.SetTile(new Vector3Int(x, 11, 0), salaBackTile);
+            wallTilemap.SetTile(new Vector3Int(x, 1, 0), assets.CutawayWallTile);
         }
 
-        for (int y = 1; y <= 11; y++)
+        for (int y = 2; y <= 10; y++)
         {
-            if (y != 5)
+            if (y != 4)
             {
                 wallTilemap.SetTile(new Vector3Int(x0, y, 0), assets.CutawayWallTile);
             }
         }
 
-        for (int y = 1; y <= 3; y++)
+        wallTilemap.SetTile(new Vector3Int(x0 + 8, 10, 0), assets.RailingWallTile);
+
+        for (int y = 2; y <= 4; y++)
         {
             wallTilemap.SetTile(new Vector3Int(x0 + 11, y, 0), assets.CutawayWallTile);
         }
 
-        for (int y = 8; y <= 11; y++)
+        for (int y = 8; y <= 12; y++)
         {
             wallTilemap.SetTile(new Vector3Int(x0 + 11, y, 0), assets.HouseWallTile);
         }
 
-        for (int y = 1; y <= 4; y++)
+        for (int x = x0 + 12; x <= x0 + 21; x++)
+        {
+            Tile kitchenBackTile = (x == x0 + 14 || x == x0 + 17) ? assets.WindowWallTile : assets.KitchenWallTile;
+            wallTilemap.SetTile(new Vector3Int(x, 12, 0), kitchenBackTile);
+            wallTilemap.SetTile(new Vector3Int(x, 1, 0), assets.CutawayWallTile);
+        }
+
+        for (int y = 2; y <= 4; y++)
         {
             wallTilemap.SetTile(new Vector3Int(x0 + 21, y, 0), assets.CutawayWallTile);
         }
@@ -497,18 +638,18 @@ public static class BuildFoundations
             wallTilemap.SetTile(new Vector3Int(x0 + 21, y, 0), assets.HouseWallTile);
         }
 
-        for (int x = x0 + 22; x <= x0 + 31; x++)
+        for (int x = x0 + 22; x <= x0 + 30; x++)
         {
             wallTilemap.SetTile(new Vector3Int(x, 12, 0), assets.FenceWallTile);
-            if (x <= x0 + 30)
+            if (x <= x0 + 29)
             {
-                wallTilemap.SetTile(new Vector3Int(x, 0, 0), assets.CutawayWallTile);
+                wallTilemap.SetTile(new Vector3Int(x, 1, 0), assets.CutawayWallTile);
             }
         }
 
-        for (int y = 0; y <= 11; y++)
+        for (int y = 1; y <= 11; y++)
         {
-            wallTilemap.SetTile(new Vector3Int(x0 + 31, y, 0), assets.FenceWallTile);
+            wallTilemap.SetTile(new Vector3Int(x0 + 30, y, 0), assets.FenceWallTile);
         }
     }
 
@@ -518,7 +659,7 @@ public static class BuildFoundations
             "Bed",
             root,
             grid,
-            new Vector3Int(2, 11, 0),
+            new Vector3Int(2, 10, 0),
             assets.BedSprite,
             litMaterial,
             new Vector2(0.56f, 0.28f),
@@ -527,10 +668,22 @@ public static class BuildFoundations
             "Ruffled sheets. After two weeks of nabati fever, your head finally feels clear.");
 
         CreateIsoProp(
+            "BedsideNightstand",
+            root,
+            grid,
+            new Vector3Int(3, 11, 0),
+            assets.NightstandSprite,
+            litMaterial,
+            new Vector2(0.42f, 0.22f),
+            "Bedside Table",
+            "Inspect Nightstand",
+            "Warm amber lamp, empty paracetamol blister pack, and a glass of water.");
+
+        CreateIsoProp(
             "Wardrobe",
             root,
             grid,
-            new Vector3Int(1, 9, 0),
+            new Vector3Int(1, 7, 0),
             assets.WardrobeSprite,
             litMaterial,
             new Vector2(0.46f, 0.24f),
@@ -539,10 +692,34 @@ public static class BuildFoundations
             "Ironed white school blouse and navy skirt, ready for the last day of clearance.");
 
         CreateIsoProp(
+            "LaundryBasket",
+            root,
+            grid,
+            new Vector3Int(1, 5, 0),
+            assets.LaundryBasketSprite,
+            litMaterial,
+            new Vector2(0.40f, 0.20f),
+            "Laundry Hamper",
+            "Inspect Hamper",
+            "Fever-damp shirts from the last two weeks, folded neatly by Mama.");
+
+        CreateIsoProp(
+            "BedroomFan",
+            root,
+            grid,
+            new Vector3Int(2, 3, 0),
+            assets.ElectricFanSprite,
+            litMaterial,
+            new Vector2(0.36f, 0.20f),
+            "Electric Stand Fan",
+            "Check Electric Fan",
+            "Set to number one. Its quiet hum barely drowns out the rain on the roof.");
+
+        CreateIsoProp(
             "StudyDesk_Clearance",
             root,
             grid,
-            new Vector3Int(7, 11, 0),
+            new Vector3Int(6, 11, 0),
             assets.DeskSprite,
             litMaterial,
             new Vector2(0.56f, 0.28f),
@@ -551,10 +728,34 @@ public static class BuildFoundations
             "San Isidro ID and tattered Clearance Form. Yellowed and damp around the edges.");
 
         CreateIsoProp(
+            "StudyChair",
+            root,
+            grid,
+            new Vector3Int(6, 9, 0),
+            assets.ChairSprite,
+            litMaterial,
+            new Vector2(0.34f, 0.18f),
+            "Study Chair",
+            "Inspect Chair",
+            "A worn wooden chair pushed back from the desk.");
+
+        CreateIsoProp(
+            "BedroomBookshelf",
+            root,
+            grid,
+            new Vector3Int(7, 11, 0),
+            assets.BookshelfSprite,
+            litMaterial,
+            new Vector2(0.48f, 0.24f),
+            "Bookshelf",
+            "Inspect Bookshelf",
+            "Grade 12 modules, Sampaguita notebooks, and a scholarship renewal folder.");
+
+        CreateIsoProp(
             "SchoolBag_Baon",
             root,
             grid,
-            new Vector3Int(6, 5, 0),
+            new Vector3Int(5, 4, 0),
             assets.BagSprite,
             litMaterial,
             new Vector2(0.44f, 0.22f),
@@ -563,10 +764,22 @@ public static class BuildFoundations
             "Mama tucked a white handkerchief with rock salt inside. 'Ingat sa daan, anak.'");
 
         CreateIsoProp(
+            "HallwayPlant",
+            root,
+            grid,
+            new Vector3Int(9, 10, 0),
+            assets.PottedPlantSprite,
+            litMaterial,
+            new Vector2(0.40f, 0.20f),
+            "Hallway Plant",
+            "Inspect Plant",
+            "A hardy snake plant keeping watch by the bedroom doorway.");
+
+        CreateIsoProp(
             "MedalsWall",
             root,
             grid,
-            new Vector3Int(11, 12, 0),
+            new Vector3Int(10, 10, 0),
             assets.MedalsSprite,
             litMaterial,
             new Vector2(0.46f, 0.24f),
@@ -578,7 +791,7 @@ public static class BuildFoundations
             "MamasRoomDoor",
             root,
             grid,
-            new Vector3Int(14, 12, 0),
+            new Vector3Int(12, 10, 0),
             assets.DoorLockedSprite,
             litMaterial,
             new Vector2(0.50f, 0.26f),
@@ -586,12 +799,36 @@ public static class BuildFoundations
             "Check Mama's Door",
             "Mama left early for her shift. A folded note on the knob says 'Uwi ka agad.'");
 
-        Vector3 firstFloorLanding = grid.GetCellCenterWorld(new Vector3Int(48, 9, 0));
+        CreateIsoProp(
+            "HallCabinet",
+            root,
+            grid,
+            new Vector3Int(14, 10, 0),
+            assets.HallCabinetSprite,
+            litMaterial,
+            new Vector2(0.44f, 0.22f),
+            "Hallway Cabinet",
+            "Inspect Cabinet",
+            "Extra candles, matches, and a battery flashlight for Signal No. 1 brownouts.");
+
+        CreateIsoProp(
+            "UpstairsCRDoor",
+            root,
+            grid,
+            new Vector3Int(14, 8, 0),
+            assets.DoorLockedSprite,
+            litMaterial,
+            new Vector2(0.50f, 0.26f),
+            "Upstairs Bathroom",
+            "Check Bathroom Door",
+            "Already washed up before getting dressed. The faucet barely trickled earlier.");
+
+        Vector3 firstFloorLanding = grid.GetCellCenterWorld(new Vector3Int(49, 8, 0));
         CreateStairProp(
             "StairsDown",
             root,
             grid,
-            new Vector3Int(15, 5, 0),
+            new Vector3Int(13, 4, 0),
             assets.StairsDownSprite,
             litMaterial,
             "Go Downstairs (1st Floor)",
@@ -603,7 +840,7 @@ public static class BuildFoundations
     {
         const int x0 = 40;
 
-        Vector3 secondFloorLanding = grid.GetCellCenterWorld(new Vector3Int(14, 6, 0));
+        Vector3 secondFloorLanding = grid.GetCellCenterWorld(new Vector3Int(12, 6, 0));
         CreateStairProp(
             "StairsUp",
             root,
@@ -616,10 +853,58 @@ public static class BuildFoundations
             secondFloorLanding);
 
         CreateIsoProp(
+            "FrontDoor",
+            root,
+            grid,
+            new Vector3Int(x0, 4, 0),
+            assets.DoorSingleSprite,
+            litMaterial,
+            new Vector2(0.85f, 0.45f),
+            "Front Door",
+            "Leave for San Isidro High",
+            "Check your Clearance Form and fill the backyard timba before heading to school.");
+
+        CreateIsoProp(
+            "ShoeRack",
+            root,
+            grid,
+            new Vector3Int(x0 + 2, 2, 0),
+            assets.ShoeRackSprite,
+            litMaterial,
+            new Vector2(0.48f, 0.24f),
+            "Shoe Rack",
+            "Inspect Shoe Rack",
+            "Polished black school shoes beside Mama's worn rubber slippers.");
+
+        CreateIsoProp(
+            "SalaPlant",
+            root,
+            grid,
+            new Vector3Int(x0 + 1, 10, 0),
+            assets.PottedPlantSprite,
+            litMaterial,
+            new Vector2(0.40f, 0.20f),
+            "Corner Plant",
+            "Inspect Plant",
+            "A potted fern sitting beneath the front window.");
+
+        CreateIsoProp(
+            "SalaFloorLamp",
+            root,
+            grid,
+            new Vector3Int(x0 + 2, 9, 0),
+            assets.FloorLampSprite,
+            litMaterial,
+            new Vector2(0.36f, 0.18f),
+            "Standing Lamp",
+            "Inspect Floor Lamp",
+            "Casts a warm amber circle over the sala sofa. Flickers slightly in the wind.");
+
+        CreateIsoProp(
             "Sofa",
             root,
             grid,
-            new Vector3Int(x0 + 3, 6, 0),
+            new Vector3Int(x0 + 4, 8, 0),
             assets.SofaSprite,
             litMaterial,
             new Vector2(0.62f, 0.30f),
@@ -628,10 +913,34 @@ public static class BuildFoundations
             "Worn cushions facing a quiet room. Rain patters faintly against the window.");
 
         CreateIsoProp(
+            "CoffeeTable",
+            root,
+            grid,
+            new Vector3Int(x0 + 5, 6, 0),
+            assets.CoffeeTableSprite,
+            litMaterial,
+            new Vector2(0.48f, 0.24f),
+            "Coffee Table",
+            "Inspect Coffee Table",
+            "A folded newspaper and an empty coffee mug Mama left before dawn.");
+
+        CreateIsoProp(
+            "TvConsole",
+            root,
+            grid,
+            new Vector3Int(x0 + 7, 4, 0),
+            assets.TvConsoleSprite,
+            litMaterial,
+            new Vector2(0.56f, 0.28f),
+            "Old CRT Television",
+            "Inspect Television",
+            "Dark curved screen reflecting the sala lamp. Unplugged for the storm.");
+
+        CreateIsoProp(
             "FamilyPhotoTable",
             root,
             grid,
-            new Vector3Int(x0 + 4, 11, 0),
+            new Vector3Int(x0 + 6, 10, 0),
             assets.MedalsSprite,
             litMaterial,
             new Vector2(0.46f, 0.24f),
@@ -640,16 +949,16 @@ public static class BuildFoundations
             "Framed photos of Luna and Mama at graduation. Everything looks neat and careful.");
 
         CreateIsoProp(
-            "FrontDoor",
+            "SalaFan",
             root,
             grid,
-            new Vector3Int(x0, 5, 0),
-            assets.DoorSingleSprite,
+            new Vector3Int(x0 + 7, 9, 0),
+            assets.ElectricFanSprite,
             litMaterial,
-            new Vector2(0.50f, 0.26f),
-            "Front Door",
-            "Leave for San Isidro High",
-            "Check your Clearance Form and fill the backyard timba before heading to school.");
+            new Vector2(0.36f, 0.20f),
+            "Living Room Fan",
+            "Inspect Stand Fan",
+            "Switched off for the chilly rainy morning.");
 
         CreateIsoProp(
             "KitchenCounterWest",
@@ -664,16 +973,40 @@ public static class BuildFoundations
             "Clean kettle and mugs stacked beside a small dish rack.");
 
         CreateIsoProp(
-            "KitchenCounterEast",
+            "KitchenStove",
             root,
             grid,
             new Vector3Int(x0 + 15, 11, 0),
-            assets.KitchenCounterSprite,
+            assets.KitchenStoveSprite,
+            litMaterial,
+            new Vector2(0.54f, 0.28f),
+            "Gas Stove",
+            "Inspect Stove",
+            "A still-warm frying pan from Mama's early morning sinangag.");
+
+        CreateIsoProp(
+            "KitchenSink",
+            root,
+            grid,
+            new Vector3Int(x0 + 17, 11, 0),
+            assets.KitchenSinkSprite,
             litMaterial,
             new Vector2(0.54f, 0.28f),
             "Kitchen Sink",
             "Inspect Kitchen Sink",
             "Low water pressure from the typhoon. Better fill the backyard timba just in case.");
+
+        CreateIsoProp(
+            "Fridge",
+            root,
+            grid,
+            new Vector3Int(x0 + 19, 11, 0),
+            assets.FridgeSprite,
+            litMaterial,
+            new Vector2(0.50f, 0.26f),
+            "Refrigerator",
+            "Check Fridge",
+            "Almost empty—just leftover rice, water bottles, and Mama's reminder magnet.");
 
         CreateIsoProp(
             "DiningTable_Bill",
@@ -688,16 +1021,28 @@ public static class BuildFoundations
             "Covered plate of sinangag and egg beside a red-stamped Electric Bill Disconnection Notice.");
 
         CreateIsoProp(
-            "Fridge",
+            "DiningChairWest",
             root,
             grid,
-            new Vector3Int(x0 + 18, 11, 0),
-            assets.FridgeSprite,
+            new Vector3Int(x0 + 14, 6, 0),
+            assets.ChairSprite,
             litMaterial,
-            new Vector2(0.50f, 0.26f),
-            "Refrigerator",
-            "Check Fridge",
-            "Almost empty—just leftover rice, water bottles, and Mama's reminder magnet.");
+            new Vector2(0.32f, 0.16f),
+            "Dining Chair",
+            "Inspect Chair",
+            "Luna's usual seat at the dining table.");
+
+        CreateIsoProp(
+            "DiningChairEast",
+            root,
+            grid,
+            new Vector3Int(x0 + 16, 6, 0),
+            assets.ChairSprite,
+            litMaterial,
+            new Vector2(0.32f, 0.16f),
+            "Dining Chair",
+            "Inspect Chair",
+            "Mama's chair, tucked neatly under the table before she left.");
 
         CreateIsoProp(
             "Radio",
@@ -712,16 +1057,52 @@ public static class BuildFoundations
             "Signal No. 1 bulletin: heavy rains and possible low-lying flooding across San Isidro.");
 
         CreateIsoProp(
-            "BackyardPlant",
+            "KitchenPlant",
             root,
             grid,
-            new Vector3Int(x0 + 24, 10, 0),
+            new Vector3Int(x0 + 12, 3, 0),
             assets.PottedPlantSprite,
             litMaterial,
-            new Vector2(0.44f, 0.22f),
+            new Vector2(0.40f, 0.20f),
+            "Kitchen Herb Pot",
+            "Inspect Herbs",
+            "A small pot of calamansi seedlings near the archway.");
+
+        CreateIsoProp(
+            "GardenCrate",
+            root,
+            grid,
+            new Vector3Int(x0 + 22, 10, 0),
+            assets.GardenCrateSprite,
+            litMaterial,
+            new Vector2(0.48f, 0.24f),
+            "Utility Crates",
+            "Inspect Crates",
+            "Empty detergent bottles and folded rags stacked under the eaves.");
+
+        CreateIsoProp(
+            "BackyardPlantA",
+            root,
+            grid,
+            new Vector3Int(x0 + 23, 11, 0),
+            assets.PottedPlantSprite,
+            litMaterial,
+            new Vector2(0.42f, 0.22f),
             "Potted Sansevieria",
             "Inspect Plant",
             "Raindrops bead on the leaves along the backyard fence.");
+
+        CreateIsoProp(
+            "WashBasin",
+            root,
+            grid,
+            new Vector3Int(x0 + 26, 10, 0),
+            assets.WashBasinSprite,
+            litMaterial,
+            new Vector2(0.48f, 0.24f),
+            "Laundry Batya",
+            "Inspect Wash Basin",
+            "An overturned plastic batya waiting beside the outdoor faucet.");
 
         CreateIsoProp(
             "BackyardFaucet_Timba",
@@ -736,16 +1117,40 @@ public static class BuildFoundations
             "The blue timba fills quickly before another brownout hits. Cold rain drips from the eaves.");
 
         CreateIsoProp(
+            "BackyardPlantB",
+            root,
+            grid,
+            new Vector3Int(x0 + 28, 11, 0),
+            assets.PottedPlantSprite,
+            litMaterial,
+            new Vector2(0.42f, 0.22f),
+            "Fence Planter",
+            "Inspect Plant",
+            "Wet clay pot darkened by steady morning drizzle.");
+
+        CreateIsoProp(
             "Clothesline",
             root,
             grid,
-            new Vector3Int(x0 + 28, 3, 0),
+            new Vector3Int(x0 + 27, 3, 0),
             assets.ClotheslineSprite,
             litMaterial,
             new Vector2(0.56f, 0.26f),
             "Backyard Clothesline",
             "Inspect Clothesline",
             "Damp clothes sway under grey skies. Mama left early before dawn.");
+
+        CreateIsoProp(
+            "BackyardPlantC",
+            root,
+            grid,
+            new Vector3Int(x0 + 23, 2, 0),
+            assets.PottedPlantSprite,
+            litMaterial,
+            new Vector2(0.42f, 0.22f),
+            "Yard Shrub",
+            "Inspect Shrub",
+            "Damp leaves trembling in the typhoon breeze.");
     }
 
     private static void CreateLighting2D(Grid grid)
@@ -756,14 +1161,21 @@ public static class BuildFoundations
         globalObject.transform.SetParent(lightsRoot.transform);
         var globalLight = globalObject.AddComponent<Light2D>();
         globalLight.lightType = Light2D.LightType.Global;
-        globalLight.intensity = 0.68f;
-        globalLight.color = new Color(0.62f, 0.67f, 0.80f, 1f);
+        globalLight.intensity = 0.46f;
+        globalLight.color = new Color(0.50f, 0.56f, 0.72f, 1f);
 
-        CreatePointLight("BedroomLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(5, 9, 0)), new Color(1f, 0.82f, 0.62f, 1f), 0.95f, 0.5f, 4.4f);
-        CreatePointLight("HallwayLandingLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(13, 7, 0)), new Color(0.90f, 0.83f, 0.72f, 1f), 0.60f, 0.4f, 4.0f);
-        CreatePointLight("LivingRoomLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(45, 6, 0)), new Color(0.96f, 0.81f, 0.63f, 1f), 0.85f, 0.6f, 5.2f);
-        CreatePointLight("DiningKitchenLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(56, 7, 0)), new Color(1f, 0.85f, 0.66f, 1f), 0.90f, 0.6f, 5.4f);
-        CreatePointLight("BackyardDawnLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(66, 6, 0)), new Color(0.56f, 0.66f, 0.80f, 1f), 0.45f, 1.0f, 6.2f);
+        CreatePointLight("BedroomBedsideLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(3, 10, 0)), new Color(1.0f, 0.78f, 0.52f, 1f), 1.05f, 0.45f, 3.8f);
+        CreatePointLight("BedroomDeskLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(6, 10, 0)), new Color(1.0f, 0.84f, 0.58f, 1f), 0.90f, 0.35f, 3.4f);
+        CreatePointLight("BedroomWindowSpillLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(3, 11, 0)), new Color(0.54f, 0.68f, 0.88f, 1f), 0.45f, 0.3f, 2.6f);
+        CreatePointLight("HallwayMedalsLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(11, 8, 0)), new Color(0.92f, 0.80f, 0.64f, 1f), 0.68f, 0.4f, 4.2f);
+        CreatePointLight("StairwellLandingLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(13, 5, 0)), new Color(0.76f, 0.78f, 0.86f, 1f), 0.44f, 0.35f, 3.0f);
+
+        CreatePointLight("SalaFloorLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(43, 8, 0)), new Color(1.0f, 0.79f, 0.54f, 1f), 1.00f, 0.5f, 4.8f);
+        CreatePointLight("SalaEntryLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(42, 4, 0)), new Color(0.78f, 0.80f, 0.84f, 1f), 0.50f, 0.35f, 3.0f);
+        CreatePointLight("DiningOverheadLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(55, 6, 0)), new Color(1.0f, 0.84f, 0.62f, 1f), 1.05f, 0.55f, 4.8f);
+        CreatePointLight("KitchenSinkWindowLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(57, 10, 0)), new Color(0.56f, 0.70f, 0.88f, 1f), 0.52f, 0.35f, 3.2f);
+        CreatePointLight("BackyardEaveLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(62, 6, 0)), new Color(0.95f, 0.78f, 0.55f, 1f), 0.55f, 0.3f, 2.8f);
+        CreatePointLight("BackyardDawnLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(66, 6, 0)), new Color(0.54f, 0.66f, 0.84f, 1f), 0.68f, 1.0f, 7.0f);
     }
 
     private static void CreatePointLight(
@@ -1079,7 +1491,15 @@ public static class BuildFoundations
         return label;
     }
 
-    private static Sprite SaveFloorTileSprite(string name, Color32 mainColor, Color32 altColor, Color32 edgeColor, bool woodPlanks)
+    private enum FloorPattern
+    {
+        WoodPlanks,
+        CheckerTile,
+        SubtleStone,
+        GrassTufts
+    }
+
+    private static Sprite SaveFloorTileSprite(string name, Color32 mainColor, Color32 altColor, Color32 edgeColor, FloorPattern pattern)
     {
         Color32[] pixels = CreateBlank(64, 32);
         for (int y = 0; y < 32; y++)
@@ -1092,20 +1512,145 @@ public static class BuildFoundations
                 }
 
                 float edgeDist = DiamondEdgeDistance(x, y, 31.5f, 15.5f, 31.5f, 15.5f);
-                if (edgeDist > 0.92f)
+                if (edgeDist > 0.93f)
                 {
                     SetPixel(pixels, 64, 32, x, y, edgeColor);
                     continue;
                 }
 
                 Color32 color = mainColor;
-                if (woodPlanks && ((x + y * 2) % 12 == 0))
+                switch (pattern)
                 {
-                    color = altColor;
+                    case FloorPattern.WoodPlanks:
+                        if ((x + y * 2) % 10 == 0 || ((x - y * 2 + 64) % 24 == 0 && ((x + y * 2) / 10) % 2 == 0))
+                        {
+                            color = altColor;
+                        }
+                        break;
+                    case FloorPattern.CheckerTile:
+                        bool isAlt = (((x + y * 2) / 16) + ((x - y * 2 + 64) / 16)) % 2 == 0;
+                        color = isAlt ? mainColor : altColor;
+                        if ((x + y * 2) % 16 == 0 || (x - y * 2 + 64) % 16 == 0)
+                        {
+                            color = edgeColor;
+                        }
+                        break;
+                    case FloorPattern.SubtleStone:
+                        if ((x * 3 + y * 7) % 19 == 0)
+                        {
+                            color = altColor;
+                        }
+                        break;
+                    case FloorPattern.GrassTufts:
+                        if ((x * 5 + y * 11) % 13 == 0 || (x * 7 + y * 3) % 17 == 0)
+                        {
+                            color = altColor;
+                        }
+                        break;
                 }
-                else if (!woodPlanks && ((x + y) % 16 == 0))
+
+                SetPixel(pixels, 64, 32, x, y, color);
+            }
+        }
+
+        return SaveSpritePng(name, pixels, 64, 32, new Vector2(0.5f, 0.5f));
+    }
+
+    private static Sprite SaveSteppingStoneTileSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 32);
+        var grassA = new Color32(54, 78, 66, 255);
+        var grassB = new Color32(44, 66, 56, 255);
+        var grassEdge = new Color32(34, 52, 46, 255);
+        var stoneMain = new Color32(118, 122, 130, 255);
+        var stoneEdge = new Color32(70, 74, 82, 255);
+
+        for (int y = 0; y < 32; y++)
+        {
+            for (int x = 0; x < 64; x++)
+            {
+                if (!IsInDiamond(x, y, 31.5f, 15.5f, 31.5f, 15.5f))
                 {
-                    color = altColor;
+                    continue;
+                }
+
+                float edgeDist = DiamondEdgeDistance(x, y, 31.5f, 15.5f, 31.5f, 15.5f);
+                Color32 color = edgeDist > 0.93f ? grassEdge : (((x * 5 + y * 11) % 13 == 0) ? grassB : grassA);
+
+                float stoneDist = DiamondEdgeDistance(x, y, 31.5f, 15.5f, 18f, 9f);
+                if (stoneDist <= 1f)
+                {
+                    color = stoneDist > 0.82f ? stoneEdge : stoneMain;
+                }
+
+                SetPixel(pixels, 64, 32, x, y, color);
+            }
+        }
+
+        return SaveSpritePng(name, pixels, 64, 32, new Vector2(0.5f, 0.5f));
+    }
+
+    private static Sprite SavePuddleTileSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 32);
+        var concA = new Color32(98, 102, 110, 255);
+        var concB = new Color32(84, 88, 96, 255);
+        var concEdge = new Color32(58, 62, 70, 255);
+        var waterDark = new Color32(62, 82, 108, 255);
+        var waterLight = new Color32(92, 118, 148, 255);
+
+        for (int y = 0; y < 32; y++)
+        {
+            for (int x = 0; x < 64; x++)
+            {
+                if (!IsInDiamond(x, y, 31.5f, 15.5f, 31.5f, 15.5f))
+                {
+                    continue;
+                }
+
+                float edgeDist = DiamondEdgeDistance(x, y, 31.5f, 15.5f, 31.5f, 15.5f);
+                Color32 color = edgeDist > 0.93f ? concEdge : (((x * 3 + y * 7) % 19 == 0) ? concB : concA);
+
+                float nx = (x - 31.5f) / 16f;
+                float ny = (y - 15.5f) / 7f;
+                float r2 = nx * nx + ny * ny;
+                if (r2 <= 1f)
+                {
+                    color = (r2 < 0.45f && x > 28 && y > 14) ? waterLight : waterDark;
+                }
+
+                SetPixel(pixels, 64, 32, x, y, color);
+            }
+        }
+
+        return SaveSpritePng(name, pixels, 64, 32, new Vector2(0.5f, 0.5f));
+    }
+
+    private static Sprite SaveRugTileSprite(string name, Color32 mainColor, Color32 borderColor, Color32 edgeColor)
+    {
+        Color32[] pixels = CreateBlank(64, 32);
+        for (int y = 0; y < 32; y++)
+        {
+            for (int x = 0; x < 64; x++)
+            {
+                if (!IsInDiamond(x, y, 31.5f, 15.5f, 31.5f, 15.5f))
+                {
+                    continue;
+                }
+
+                float edgeDist = DiamondEdgeDistance(x, y, 31.5f, 15.5f, 31.5f, 15.5f);
+                Color32 color = mainColor;
+                if (edgeDist > 0.92f)
+                {
+                    color = edgeColor;
+                }
+                else if (edgeDist > 0.78f && edgeDist < 0.88f)
+                {
+                    color = borderColor;
+                }
+                else if ((x + y) % 6 == 0)
+                {
+                    color = edgeColor;
                 }
 
                 SetPixel(pixels, 64, 32, x, y, color);
@@ -1129,33 +1674,139 @@ public static class BuildFoundations
         return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
     }
 
-    private static Sprite SaveWindowWallSprite(string name)
+    private static Sprite SaveTallWallBlockSprite(
+        string name,
+        int heightPx,
+        Color32 topColor,
+        Color32 leftColor,
+        Color32 rightColor,
+        Color32 bandColor,
+        Color32 baseboardColor,
+        Color32 outlineColor)
+    {
+        const int h = 80;
+        Color32[] pixels = CreateBlank(64, h);
+        DrawIsoPrismWithBaseboard(pixels, 64, h, 31.5f, 15.5f, 31.5f, 15.5f, heightPx, topColor, leftColor, rightColor, outlineColor, bandColor, 13, baseboardColor, 4);
+        return SaveSpritePng(name, pixels, 64, h, new Vector2(0.5f, 16f / h));
+    }
+
+    private static Sprite SaveWindowWallSprite(string name, bool eastFace)
+    {
+        const int h = 80;
+        Color32[] pixels = CreateBlank(64, h);
+        DrawIsoPrismWithBaseboard(
+            pixels,
+            64,
+            h,
+            31.5f,
+            15.5f,
+            31.5f,
+            15.5f,
+            44,
+            new Color32(132, 128, 122, 255),
+            new Color32(174, 168, 156, 255),
+            new Color32(146, 140, 130, 255),
+            IndigoOutline,
+            new Color32(84, 98, 98, 255),
+            13,
+            new Color32(62, 48, 44, 255),
+            4);
+
+        var frame = new Color32(72, 56, 48, 255);
+        var glass = new Color32(90, 118, 150, 255);
+        var louver = new Color32(126, 156, 188, 255);
+
+        int xStart = eastFace ? 38 : 9;
+        int xEnd = eastFace ? 54 : 25;
+        for (int x = xStart; x <= xEnd; x++)
+        {
+            float t = Mathf.Abs(x - 31.5f) / 31.5f;
+            int baseY = Mathf.RoundToInt(15.5f - 15.5f * (1f - t));
+            int winBottom = baseY + 18;
+            int winTop = baseY + 38;
+            for (int y = winBottom; y <= winTop; y++)
+            {
+                bool border = x == xStart || x == xEnd || y == winBottom || y == winTop;
+                if (border)
+                {
+                    SetPixel(pixels, 64, h, x, y, frame);
+                }
+                else if ((y - winBottom) % 4 == 0)
+                {
+                    SetPixel(pixels, 64, h, x, y, louver);
+                }
+                else
+                {
+                    SetPixel(pixels, 64, h, x, y, glass);
+                }
+            }
+        }
+
+        return SaveSpritePng(name, pixels, 64, h, new Vector2(0.5f, 16f / h));
+    }
+
+    private static Sprite SaveRailingWallSprite(string name)
     {
         Color32[] pixels = CreateBlank(64, 64);
+        var railTop = new Color32(138, 102, 74, 255);
+        var railLeft = new Color32(110, 78, 56, 255);
+        var railRight = new Color32(86, 60, 44, 255);
+        var postColor = new Color32(72, 50, 38, 255);
+
+        DrawIsoPrism(pixels, 64, 64, 31.5f, 15.5f, 30f, 14.5f, 4, railTop, railLeft, railRight, IndigoOutline, postColor, 0);
+        DrawIsoPrism(pixels, 64, 64, 31.5f, 31.5f, 30f, 14.5f, 4, railTop, railLeft, railRight, IndigoOutline, postColor, 0);
+        DrawRect(pixels, 64, 64, 10, 12, 3, 18, postColor);
+        DrawRect(pixels, 64, 64, 30, 4, 4, 20, postColor);
+        DrawRect(pixels, 64, 64, 51, 12, 3, 18, postColor);
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
+    private static Sprite SaveFenceWallSprite(string name)
+    {
+        const int h = 80;
+        Color32[] pixels = CreateBlank(64, h);
+        DrawIsoPrismWithBaseboard(
+            pixels,
+            64,
+            h,
+            31.5f,
+            15.5f,
+            31.5f,
+            15.5f,
+            30,
+            new Color32(114, 118, 126, 255),
+            new Color32(98, 102, 110, 255),
+            new Color32(78, 82, 90, 255),
+            IndigoOutline,
+            new Color32(62, 70, 74, 255),
+            7,
+            new Color32(48, 58, 56, 255),
+            3);
+        return SaveSpritePng(name, pixels, 64, h, new Vector2(0.5f, 16f / h));
+    }
+
+    private static Sprite SaveLockedDoorSprite(string name)
+    {
+        const int h = 80;
+        Color32[] pixels = CreateBlank(64, h);
         DrawIsoPrism(
             pixels,
             64,
-            64,
+            h,
             31.5f,
             15.5f,
-            31.5f,
-            15.5f,
-            34,
-            new Color32(146, 142, 134, 255),
-            new Color32(174, 170, 158, 255),
-            new Color32(144, 140, 132, 255),
+            22f,
+            11f,
+            40,
+            new Color32(138, 104, 82, 255),
+            new Color32(114, 84, 64, 255),
+            new Color32(92, 66, 50, 255),
             IndigoOutline,
-            new Color32(84, 98, 96, 255),
-            8);
-        var frame = new Color32(76, 62, 54, 255);
-        var glass = new Color32(94, 122, 152, 255);
-        var pane = new Color32(138, 168, 198, 255);
-        DrawRect(pixels, 64, 64, 14, 26, 12, 14, frame);
-        DrawRect(pixels, 64, 64, 15, 27, 10, 12, glass);
-        DrawRect(pixels, 64, 64, 16, 33, 3, 5, pane);
-        DrawRect(pixels, 64, 64, 20, 27, 1, 12, frame);
-        DrawRect(pixels, 64, 64, 15, 32, 10, 1, frame);
-        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+            new Color32(72, 50, 40, 255),
+            4);
+        DrawRect(pixels, 64, h, 18, 28, 3, 4, new Color32(204, 174, 96, 255));
+        DrawRect(pixels, 64, h, 21, 34, 6, 7, new Color32(224, 216, 198, 255));
+        return SaveSpritePng(name, pixels, 64, h, new Vector2(0.5f, 16f / h));
     }
 
     private static Sprite SaveLunaSprite(string name)
@@ -1235,6 +1886,30 @@ public static class BuildFoundations
         return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
     }
 
+    private static Sprite SaveNightstandSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawIsoPrism(
+            pixels,
+            64,
+            64,
+            31.5f,
+            15.5f,
+            16f,
+            8f,
+            16,
+            new Color32(126, 92, 68, 255),
+            new Color32(102, 74, 54, 255),
+            new Color32(82, 58, 44, 255),
+            IndigoOutline,
+            new Color32(66, 46, 36, 255),
+            2);
+        DrawRect(pixels, 64, 64, 30, 34, 3, 7, new Color32(78, 60, 48, 255));
+        DrawRect(pixels, 64, 64, 25, 40, 13, 9, new Color32(236, 198, 118, 255));
+        AddOutline(pixels, 64, 64, IndigoOutline, new Color32(0, 0, 0, 0));
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
     private static Sprite SaveDeskSprite(string name)
     {
         Color32[] pixels = CreateBlank(64, 64);
@@ -1273,6 +1948,57 @@ public static class BuildFoundations
         return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
     }
 
+    private static Sprite SaveChairSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawIsoPrism(
+            pixels,
+            64,
+            64,
+            31.5f,
+            15.5f,
+            13f,
+            6.5f,
+            10,
+            new Color32(134, 98, 72, 255),
+            new Color32(108, 78, 56, 255),
+            new Color32(86, 62, 46, 255),
+            IndigoOutline,
+            new Color32(86, 62, 46, 255),
+            0);
+        DrawRect(pixels, 64, 64, 24, 26, 3, 14, new Color32(96, 68, 50, 255));
+        DrawRect(pixels, 64, 64, 36, 26, 3, 14, new Color32(96, 68, 50, 255));
+        DrawRect(pixels, 64, 64, 24, 35, 15, 5, new Color32(124, 90, 66, 255));
+        AddOutline(pixels, 64, 64, IndigoOutline, new Color32(0, 0, 0, 0));
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
+    private static Sprite SaveBookshelfSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawIsoPrism(
+            pixels,
+            64,
+            64,
+            31.5f,
+            15.5f,
+            20f,
+            10f,
+            34,
+            new Color32(118, 86, 64, 255),
+            new Color32(96, 68, 50, 255),
+            new Color32(76, 54, 40, 255),
+            IndigoOutline,
+            new Color32(62, 44, 34, 255),
+            3);
+        DrawRect(pixels, 64, 64, 16, 24, 4, 8, new Color32(154, 72, 74, 255));
+        DrawRect(pixels, 64, 64, 20, 23, 3, 8, new Color32(76, 108, 138, 255));
+        DrawRect(pixels, 64, 64, 23, 22, 4, 8, new Color32(174, 146, 86, 255));
+        DrawRect(pixels, 64, 64, 16, 36, 4, 8, new Color32(84, 118, 96, 255));
+        DrawRect(pixels, 64, 64, 20, 35, 5, 8, new Color32(142, 92, 118, 255));
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
     private static Sprite SaveWardrobeSprite(string name)
     {
         Color32[] pixels = CreateBlank(64, 64);
@@ -1293,6 +2019,40 @@ public static class BuildFoundations
             3);
         DrawRect(pixels, 64, 64, 21, 20, 1, 24, IndigoOutline);
         DrawRect(pixels, 64, 64, 24, 31, 2, 4, new Color32(186, 164, 112, 255));
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
+    private static Sprite SaveLaundryBasketSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawIsoPrism(
+            pixels,
+            64,
+            64,
+            31.5f,
+            15f,
+            13f,
+            6.5f,
+            14,
+            new Color32(176, 152, 116, 255),
+            new Color32(148, 124, 92, 255),
+            new Color32(124, 102, 74, 255),
+            IndigoOutline,
+            new Color32(102, 82, 60, 255),
+            3);
+        DrawEllipse(pixels, 64, 64, 31, 30, 8, 4, new Color32(204, 206, 212, 255));
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
+    private static Sprite SaveElectricFanSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawEllipse(pixels, 64, 64, 31, 15, 9, 4, new Color32(78, 86, 98, 255));
+        DrawRect(pixels, 64, 64, 30, 16, 3, 22, new Color32(138, 146, 158, 255));
+        DrawEllipse(pixels, 64, 64, 31, 41, 10, 10, new Color32(168, 178, 188, 255));
+        DrawEllipse(pixels, 64, 64, 31, 41, 7, 7, new Color32(82, 126, 152, 255));
+        DrawEllipse(pixels, 64, 64, 31, 41, 2, 2, new Color32(214, 218, 224, 255));
+        AddOutline(pixels, 64, 64, IndigoOutline, new Color32(0, 0, 0, 0));
         return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
     }
 
@@ -1334,6 +2094,52 @@ public static class BuildFoundations
         return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
     }
 
+    private static Sprite SaveHallCabinetSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawIsoPrism(
+            pixels,
+            64,
+            64,
+            31.5f,
+            15.5f,
+            18f,
+            9f,
+            24,
+            new Color32(124, 92, 70, 255),
+            new Color32(100, 72, 54, 255),
+            new Color32(80, 56, 42, 255),
+            IndigoOutline,
+            new Color32(64, 46, 36, 255),
+            3);
+        DrawRect(pixels, 64, 64, 28, 41, 3, 7, new Color32(226, 220, 206, 255));
+        DrawRect(pixels, 64, 64, 29, 48, 2, 2, new Color32(244, 198, 92, 255));
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
+    private static Sprite SaveShoeRackSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawIsoPrism(
+            pixels,
+            64,
+            64,
+            31.5f,
+            15.5f,
+            20f,
+            10f,
+            11,
+            new Color32(122, 90, 66, 255),
+            new Color32(98, 70, 52, 255),
+            new Color32(78, 56, 42, 255),
+            IndigoOutline,
+            new Color32(58, 42, 34, 255),
+            2);
+        DrawRect(pixels, 64, 64, 22, 28, 6, 4, new Color32(36, 34, 42, 255));
+        DrawRect(pixels, 64, 64, 34, 28, 6, 4, new Color32(68, 98, 124, 255));
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
     private static Sprite SaveSofaSprite(string name)
     {
         Color32[] pixels = CreateBlank(64, 64);
@@ -1370,6 +2176,77 @@ public static class BuildFoundations
         return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
     }
 
+    private static Sprite SaveCoffeeTableSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawIsoPrism(
+            pixels,
+            64,
+            64,
+            31.5f,
+            15.5f,
+            20f,
+            10f,
+            9,
+            new Color32(132, 96, 72, 255),
+            new Color32(106, 76, 56, 255),
+            new Color32(84, 60, 44, 255),
+            IndigoOutline,
+            new Color32(64, 46, 36, 255),
+            2);
+        DrawRect(pixels, 64, 64, 24, 26, 8, 5, new Color32(204, 200, 190, 255));
+        DrawRect(pixels, 64, 64, 36, 27, 4, 4, new Color32(168, 174, 182, 255));
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
+    private static Sprite SaveTvConsoleSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawIsoPrism(
+            pixels,
+            64,
+            64,
+            31.5f,
+            15.5f,
+            22f,
+            11f,
+            14,
+            new Color32(108, 78, 58, 255),
+            new Color32(88, 62, 46, 255),
+            new Color32(70, 50, 38, 255),
+            IndigoOutline,
+            new Color32(54, 38, 30, 255),
+            2);
+        DrawIsoPrism(
+            pixels,
+            64,
+            64,
+            31.5f,
+            28f,
+            14f,
+            7f,
+            14,
+            new Color32(66, 70, 80, 255),
+            new Color32(50, 54, 64, 255),
+            new Color32(40, 44, 52, 255),
+            IndigoOutline,
+            new Color32(36, 40, 48, 255),
+            0);
+        DrawRect(pixels, 64, 64, 20, 32, 9, 8, new Color32(58, 78, 92, 255));
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
+    private static Sprite SaveFloorLampSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawEllipse(pixels, 64, 64, 31, 15, 8, 4, new Color32(78, 60, 48, 255));
+        DrawRect(pixels, 64, 64, 30, 16, 3, 28, new Color32(96, 74, 58, 255));
+        DrawRect(pixels, 64, 64, 23, 42, 17, 11, new Color32(236, 198, 118, 255));
+        DrawRect(pixels, 64, 64, 25, 44, 13, 7, new Color32(248, 220, 148, 255));
+        AddOutline(pixels, 64, 64, IndigoOutline, new Color32(0, 0, 0, 0));
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
     private static Sprite SaveKitchenCounterSprite(string name)
     {
         Color32[] pixels = CreateBlank(64, 64);
@@ -1388,7 +2265,55 @@ public static class BuildFoundations
             IndigoOutline,
             new Color32(78, 60, 48, 255),
             3);
-        DrawEllipse(pixels, 64, 64, 31, 37, 6, 3, new Color32(112, 120, 128, 255));
+        DrawEllipse(pixels, 64, 64, 28, 38, 5, 3, new Color32(182, 188, 194, 255));
+        DrawRect(pixels, 64, 64, 36, 35, 6, 5, new Color32(198, 194, 184, 255));
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
+    private static Sprite SaveKitchenSinkSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawIsoPrism(
+            pixels,
+            64,
+            64,
+            31.5f,
+            15.5f,
+            24f,
+            12f,
+            20,
+            new Color32(164, 166, 162, 255),
+            new Color32(124, 98, 76, 255),
+            new Color32(98, 76, 60, 255),
+            IndigoOutline,
+            new Color32(78, 60, 48, 255),
+            3);
+        DrawEllipse(pixels, 64, 64, 31, 36, 8, 4, new Color32(94, 104, 114, 255));
+        DrawRect(pixels, 64, 64, 35, 39, 2, 7, new Color32(174, 182, 190, 255));
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
+    private static Sprite SaveKitchenStoveSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawIsoPrism(
+            pixels,
+            64,
+            64,
+            31.5f,
+            15.5f,
+            24f,
+            12f,
+            20,
+            new Color32(178, 182, 186, 255),
+            new Color32(146, 150, 156, 255),
+            new Color32(122, 126, 134, 255),
+            IndigoOutline,
+            new Color32(84, 88, 96, 255),
+            3);
+        DrawEllipse(pixels, 64, 64, 26, 36, 5, 3, new Color32(48, 50, 58, 255));
+        DrawEllipse(pixels, 64, 64, 37, 36, 5, 3, new Color32(48, 50, 58, 255));
+        DrawEllipse(pixels, 64, 64, 26, 38, 4, 2, new Color32(146, 152, 160, 255));
         return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
     }
 
@@ -1537,6 +2462,16 @@ public static class BuildFoundations
         return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
     }
 
+    private static Sprite SaveWashBasinSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawEllipse(pixels, 64, 64, 31, 16, 14, 7, new Color32(146, 86, 92, 255));
+        DrawEllipse(pixels, 64, 64, 31, 19, 13, 6, new Color32(174, 106, 112, 255));
+        DrawEllipse(pixels, 64, 64, 31, 20, 10, 4, new Color32(126, 72, 78, 255));
+        AddOutline(pixels, 64, 64, IndigoOutline, new Color32(0, 0, 0, 0));
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
     private static Sprite SaveClotheslineSprite(string name)
     {
         Color32[] pixels = CreateBlank(64, 64);
@@ -1582,6 +2517,79 @@ public static class BuildFoundations
         DrawRect(pixels, 64, 64, 35, 26, 3, 12, leafA);
         AddOutline(pixels, 64, 64, IndigoOutline, new Color32(0, 0, 0, 0));
         return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
+    private static Sprite SaveGardenCrateSprite(string name)
+    {
+        Color32[] pixels = CreateBlank(64, 64);
+        DrawIsoPrism(
+            pixels,
+            64,
+            64,
+            31.5f,
+            15f,
+            16f,
+            8f,
+            14,
+            new Color32(118, 100, 78, 255),
+            new Color32(96, 80, 62, 255),
+            new Color32(78, 64, 50, 255),
+            IndigoOutline,
+            new Color32(62, 50, 40, 255),
+            3);
+        DrawIsoPrism(
+            pixels,
+            64,
+            64,
+            30f,
+            29f,
+            11f,
+            5.5f,
+            10,
+            new Color32(82, 104, 122, 255),
+            new Color32(66, 84, 102, 255),
+            new Color32(52, 68, 84, 255),
+            IndigoOutline,
+            new Color32(42, 54, 68, 255),
+            2);
+        return SaveSpritePng(name, pixels, 64, 64, new Vector2(0.5f, 0.25f));
+    }
+
+    private static void DrawIsoPrismWithBaseboard(
+        Color32[] pixels,
+        int width,
+        int height,
+        float cx,
+        float cy,
+        float rx,
+        float ry,
+        int extrudeHeight,
+        Color32 topColor,
+        Color32 leftColor,
+        Color32 rightColor,
+        Color32 outlineColor,
+        Color32 bandColor,
+        int bandHeight,
+        Color32 baseboardColor,
+        int baseboardHeight)
+    {
+        DrawIsoPrism(pixels, width, height, cx, cy, rx, ry, extrudeHeight, topColor, leftColor, rightColor, outlineColor, bandColor, bandHeight);
+        int xStart = Mathf.CeilToInt(cx - rx);
+        int xEnd = Mathf.FloorToInt(cx + rx);
+        for (int x = xStart + 1; x < xEnd; x++)
+        {
+            if (Mathf.Abs(x - cx) < 0.7f)
+            {
+                continue;
+            }
+
+            float t = Mathf.Abs(x - cx) / rx;
+            int baseY = Mathf.RoundToInt(cy - ry * (1f - t));
+            for (int y = baseY + 1; y <= baseY + baseboardHeight; y++)
+            {
+                SetPixel(pixels, width, height, x, y, baseboardColor);
+            }
+        }
     }
 
     private static void DrawIsoPrism(

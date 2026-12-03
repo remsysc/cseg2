@@ -11,6 +11,7 @@ namespace Clearance.Runtime
         public event Action<int> ClockChanged;
         public event Action<int> AttentionChanged;
         public event Action<int, QuestStage> StampEarned;
+        public event Action<RunFlag> FlagSet;
         public event Action ChaseTriggered;
         public event Action BecameLate;
 
@@ -49,6 +50,7 @@ namespace Clearance.Runtime
             runState.ClockChanged += HandleClockChanged;
             runState.AttentionChanged += HandleAttentionChanged;
             runState.StampEarned += HandleStampEarned;
+            runState.FlagSet += HandleFlagSet;
             runState.ChaseTriggered += HandleChaseTriggered;
             runState.BecameLate += HandleBecameLate;
         }
@@ -63,6 +65,7 @@ namespace Clearance.Runtime
             runState.ClockChanged -= HandleClockChanged;
             runState.AttentionChanged -= HandleAttentionChanged;
             runState.StampEarned -= HandleStampEarned;
+            runState.FlagSet -= HandleFlagSet;
             runState.ChaseTriggered -= HandleChaseTriggered;
             runState.BecameLate -= HandleBecameLate;
         }
@@ -80,6 +83,11 @@ namespace Clearance.Runtime
         private void HandleStampEarned(int stamps, QuestStage stage)
         {
             StampEarned?.Invoke(stamps, stage);
+        }
+
+        private void HandleFlagSet(RunFlag flag)
+        {
+            FlagSet?.Invoke(flag);
         }
 
         private void HandleChaseTriggered()

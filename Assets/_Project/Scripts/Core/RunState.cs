@@ -29,6 +29,10 @@ namespace Clearance.Core
         public bool IsLate => ClockMinutes >= LateClockMinutes;
         public bool IsSprintUnlocked => Stamps >= 2;
         public bool HasCheckpoint => checkpoint != null;
+        public bool HasClearanceForm => HasFlag(RunFlag.PickedUpClearance);
+        public bool HasSchoolId => HasFlag(RunFlag.PickedUpSchoolId);
+        public bool HasSavedWater => HasFlag(RunFlag.SavedWater);
+        public bool CanSaveWater => HasClearanceForm && !HasSavedWater;
         public IReadOnlyCollection<NotebookPageId> NotebookPages => notebookPages;
         public IReadOnlyCollection<KeepsakeId> Keepsakes => keepsakes;
         public IReadOnlyCollection<RunFlag> Flags => flags;
@@ -37,6 +41,7 @@ namespace Clearance.Core
         public event Action<int> ClockChanged;
         public event Action<int> AttentionChanged;
         public event Action<int, QuestStage> StampEarned;
+        public event Action<RunFlag> FlagSet;
         public event Action ChaseTriggered;
         public event Action BecameLate;
 
@@ -130,7 +135,13 @@ namespace Clearance.Core
 
         public bool SetFlag(RunFlag flag)
         {
-            return flags.Add(flag);
+            if (!flags.Add(flag))
+            {
+                return false;
+            }
+
+            FlagSet?.Invoke(flag);
+            return true;
         }
 
         public bool HasFlag(RunFlag flag)
@@ -138,9 +149,47 @@ namespace Clearance.Core
             return flags.Contains(flag);
         }
 
+        public bool HasPrologueItem(PrologueItemKind item)
+        {
+            return item switch
+            {
+                PrologueItemKind.ClearanceForm => HasClearanceForm,
+                PrologueItemKind.SchoolId => HasSchoolId,
+                _ => throw new ArgumentOutOfRangeException(nameof(item), item, "Unsupported prologue item.")
+            };
+        }
+
+        public bool TryPickUpPrologueItem(PrologueItemKind item)
+        {
+            RunFlag flag = item switch
+            {
+                PrologueItemKind.ClearanceForm => RunFlag.PickedUpClearance,
+                PrologueItemKind.SchoolId => RunFlag.PickedUpSchoolId,
+                _ => throw new ArgumentOutOfRangeException(nameof(item), item, "Unsupported prologue item.")
+            };
+
+            return SetFlag(flag);
+        }
+
+        public PrologueWaterSaveResult TrySaveWater()
+        {
+            if (HasSavedWater)
+            {
+                return PrologueWaterSaveResult.AlreadySaved;
+            }
+
+            if (!HasClearanceForm)
+            {
+                return PrologueWaterSaveResult.RequiresClearance;
+            }
+
+            SetFlag(RunFlag.SavedWater);
+            return PrologueWaterSaveResult.Saved;
+        }
+
         public bool TryAskWhereStudents()
         {
-            if (!flags.Add(RunFlag.AskedWhereStudents))
+            if (!SetFlag(RunFlag.AskedWhereStudents))
             {
                 return false;
             }

@@ -46,26 +46,37 @@ Rules:
 
 The programmer builds the 2.5D isometric greyboxes (`1 × 0.5` diamond grid, cutaway front walls) from these layouts:
 
-### House + Backyard Greybox (Locked — 2-Story `House.unity`)
+### House + Backyard Greybox (Locked — 2-Story `House.unity`, 13 Enterable Areas)
+
+**Locked Prologue Rules:**
+- **Papa's Empty Room (2F):** Replaces the old upstairs bathroom; Papa is deceased in this timeline (wood floor, cool window light, stripped bed, stopped wristwatch on nightstand, bare wardrobe with plastic-wrapped *barong*, sealed *"Papa's Things"* keepsake box). The downstairs CR is the house's single bathroom.
+- **Separated Pickups:** **Clearance Form** (`2F Spare Study Room` worktable) and **San Isidro ID** (`1F Entry Foyer` console) must never share a prop or location.
+- **Clearance-Gated Water Saving:** Backyard `Faucet & Timba` refuses water saving until Luna picks up the **Clearance Form** first.
 
 ```
-  2ND FLOOR (Upstairs) — NW Back Wall (Windows & Full 2.5D Walls)
-  ┌──────────────────────────┬──────────────────────────┐
-  │ [Bed]            [Desk]  │ [Medals]   [Mama's Door] │
-  │   Luna's Bedroom         │   Upstairs Hallway       │
-  │ [Wardrobe]               │                          │
-  │         (Luna)    (Door) │            [Stairs Down] │
-  │                  [Bag]   │                          │
-  └──────────────────────────┴──────────────────────────┘
+  2ND FLOOR (Upstairs) — 6 Areas (NW Back Walls + Windows)
+  ┌──────────────────┬────────────────────────┬──────────────────┐
+  │                  │   Papa's Empty Room    │                  │
+  │  Luna's Bedroom  │   (deceased; dim,      │  Mama's Master   │
+  │  [Bed][Desk]     │    bed/wardrobe/box)   │  Bedroom         │
+  │  [Wardrobe][Bag] │         (Door)         │  [Bed][Note]     │
+  │       (Door)     ├────────────────────────┤  (Door)          │
+  ├──────────────────┤ Upstairs Hall & Gallery├──────────────────┘
+  │ Spare Study Room │ [Medals] [Cabinet]     │
+  │ [Clearance Form] │        │               │
+  │ [Bookshelf]      │        │ [Stairs Down] │
+  └──────────────────┴────────┴───────────────┘
 
-  1ST FLOOR + BACKYARD — NW Back Wall (Windows, Full Walls & Fence)
-  ┌───────────────────┬───────────────────────┬────────────────────────┐
-  │ [Photos][StairsUp]│ [Counters]   [Fridge] │ [Plant] [Faucet/Timba] │
-  │   Living Room     │   Kitchen & Dining    │   Backyard             │
-  │ [Sofa]     (Arch) │ [Dining]      [Radio] │   (Patio + Grass)      │
-  │ [Front Door]      │           (Back Door) │          [Clothesline] │
-  └───────────────────┴───────────────────────┴────────────────────────┘
-  SW / SE Front Perimeter (Cutaway Low Walls for Unobstructed POV)
+  1ST FLOOR + BACKYARD — 7 Areas (NW Back Walls + Cutaway Front)
+  ┌──────────────┬────────────────────┬──────────────────┬──────────────────┐
+  │ Family Parlor│   Downstairs CR    │ Kitchen & Pantry │                  │
+  │ [Settee]     │  [Sink][Toilet]    │ [Stove][Sink]    │    Backyard      │
+  │    (Door)    │       (Door)       │ [Fridge]  (Door) │  [Faucet/Timba]* │
+  ├──────────────┼────────────────────┼──────────────────┤  (*after         │
+  │ Entry Foyer  │ Living Room / Sala │   Dining Room    │   Clearance)     │
+  │ [Front Door] │ [Sofa][TV][Photos] │ [Sinangag+Bill]  │  [Clothesline]   │
+  │ [School ID]  │ [Stairs Up]        │ [Radio]   (Door) │                  │
+  └──────────────┴────────────────────┴──────────────────┴──────────────────┘
 ```
 
 ### Campus Map Layout v1 (Provisional / Subject to Change — `Campus.unity`)

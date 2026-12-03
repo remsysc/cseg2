@@ -42,7 +42,7 @@ Priority: **P1** = required for gameplay, **P2** = required for final look, **S*
 
 | File | Contents | Priority | Target School Week |
 | --- | --- | --- | --- |
-| `tile_house` | 2-story house interior (2F bedroom, upstairs hallway, 1F living, dining, kitchen, stairs) + backyard (faucet, clothesline, rain) — **Locked** | P1 | W3 |
+| `tile_house` | Spacious 13-area 2-story house interior (2F Luna's bedroom, Papa's empty room, Mama's bedroom, spare study, hallway, stairs; 1F foyer, parlor, sala, downstairs CR, dining, kitchen) + backyard (faucet, clothesline, rain) — **Locked** | P1 | W3 |
 | `tile_exterior` | ground, concrete path, grass, gate, fence, guard booth, **balete tree**, garden bench, faucet with drip *(campus areas subject to change)* | P1 | W3 |
 | `tile_interior` | floor tiles, walls (with color band), doors closed/open, windows, stairs | P1 | W3 |
 | `tile_cr` | sinks, mirror, stalls (closed, open), wet floor | P1 | W7 |
@@ -55,7 +55,7 @@ Priority: **P1** = required for gameplay, **P2** = required for final look, **S*
 
 | File | Priority | Target School Week |
 | --- | --- | --- |
-| `prop_house_pack` | dining table + *sinangag*/egg, almost-empty fridge, red-stamped electric bill notice, medals/certificates wall, radio, *timba* — **Locked** | P1 | W3 |
+| `prop_house_pack` | dining table + *sinangag*/egg, almost-empty fridge, red-stamped electric bill notice, medals/certificates wall, radio, *timba*, Papa's empty room props (stripped bed, keepsake box, bare wardrobe), foyer console (ID), study worktable (Clearance Form), downstairs CR fixtures — **Locked** | P1 | W3 |
 | `prop_clearance_form` (tattered + clean variants), `prop_id_luna`, `prop_id_juan_1987`, `prop_canteen_coupon`, `prop_fishballs`, `prop_notebook_page` | P1 | W7 |
 | Trash: `prop_banana_peel`, `prop_leftover_rice`, `prop_dry_leaves`, `prop_plastic_cup`, `prop_styro`, `prop_candy_wrapper`, `prop_clearance_slip_1987` | P1 | W8 |
 | `prop_bin_nabubulok`, `prop_bin_di_nabubulok` (labeled, green/black) | P1 | W8 |

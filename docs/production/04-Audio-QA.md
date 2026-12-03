@@ -53,7 +53,8 @@ Owns: all sound and music, the test plan, playtests, the bug tracker, and the cr
 A checklist spreadsheet. Each row: `id`, `area`, `steps`, `expected result`, `pass/fail`, `build tested`. Must cover at least:
 
 - **2.5D Isometric POV & Y-Sorting:** characters and props sort cleanly by ground pivot (`CustomAxis`) when walking behind/in front of furniture; isometric wall colliders block cleanly without snagging doorways.
-- **Prelim Checklist Coverage:** distinguishable character/prop placeholders, playable House + Backyard greybox, Item Investigate descriptions, Inventory items, Simple UI readability, and Visual Novel dialogue flow.
+- **Prelim Checklist Coverage:** distinguishable character/prop placeholders, playable 13-area House + Backyard greybox, Item Investigate descriptions, Inventory items, Simple UI readability, and Visual Novel dialogue flow.
+- **House Prologue Gating & Layout:** Clearance Form (`2F Spare Study Room`) and San Isidro ID (`1F Entry Foyer`) are in separate rooms (never on the same prop); backyard *timba* blocks water saving before picking up the Clearance Form (even with ID picked up) and unlocks afterward; 2F Papa's empty room replaces the old upstairs bathroom cleanly.
 - **Full runs:** one run for each ending — CLEARED, CLEARED + true epilogue (all 4 pages), PRESENT, LATE.
 - **Clock:** clean run arrives at 10:20; every cost in concept doc §5.1 applies once; 12:00 triggers LATE immediately.
 - **Attention:** each source in §5.2 changes the eye; capped below the chase before Stamp 3; chase at full eye from Stamp 3.
