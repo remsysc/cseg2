@@ -112,3 +112,10 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Local IDE, agent, and unvetted imported art folders
+.idea/
+/.awb/
+/skills/system/
+/[Aa]ssets/_Project/Art/Imported/
+/[Aa]ssets/_Project/Art/Imported.meta
