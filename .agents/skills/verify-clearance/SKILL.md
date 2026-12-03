@@ -9,6 +9,14 @@ Drives the real Unity `6000.6.10f1` project at `/home/rem/Desktop/unity/cseg2` t
 
 Read [features/README.md](features/README.md) first, then follow the matching feature recipe under [features/](features/).
 
+## 0. Scope & Token Discipline
+
+- **Scope checks to the diff:**
+  - *Pure C# / non-behavioral refactors (`Clearance.Core`, field renames, docs):* Run `script recompile` + `EditMode` suite only (~2 calls). Stop if green.
+  - *Gameplay/runtime changes already covered by `[UnityTest]`:* Run `EditMode` + `PlayMode` suites (~4 calls; inside an open Editor use `unity command test run --mode playmode --async-tests true` and poll `unity command test status`). Do **not** manually re-walk behaviors already asserted by `PlayMode` tests unless scene/UI visuals changed or a full sweep is requested.
+  - *Scene / UI / visual / uncovered interactive changes:* Run live Play Mode **only** for the changed feature.
+- **Ban multi-turn `simulate_key` puppeteering:** Never run `simulate_key --action down`, `job wait`, and `simulate_key --action up` as separate CLI turns (each turn re-reads full context and adds 1–2s latency that overshoots targets). Batch the entire input sequence and `await Wait.Until(...)` checks into **one** scratch `.cs` file and run it in a **single** `unity command script eval --project-path /home/rem/Desktop/unity/cseg2 -- --file <scratch.cs>` call, followed by `capture game_view`.
+
 ## Isolation rule
 
 Only one Unity Editor process can hold the `Library/` lock on `/home/rem/Desktop/unity/cseg2`. Never launch a second Editor or run `unity test` while another Editor is open on this project. Never stop or close an Editor or Play Mode session that this verification run did not start.
@@ -65,27 +73,15 @@ Healthy requirements:
 
 ## 3. Drive
 
-Drive gameplay through real Input System events (`runtime simulate_key`), not internal C# setters (`PlayerMotor.SetInputOverride`, `RunState.EarnStamp`, etc.), unless a feature explicitly documents an Editor hotkey (`F1`/`F2`/`F3`/`F12`).
+Drive gameplay through real Input System events (`StateEvent` inside a single batched `script eval --file` script), not internal C# setters (`PlayerMotor.SetInputOverride`, `RunState.EarnStamp`, etc.), unless a feature explicitly documents an Editor hotkey (`F1`/`F2`/`F3`/`F12`).
 
-- Hold and release movement keys across real physics frames:
-
-```bash
-unity command runtime simulate_key --project-path /home/rem/Desktop/unity/cseg2 -- --key W --action down
-unity command job wait --project-path /home/rem/Desktop/unity/cseg2 -- --condition '{"member":"UnityEngine.Time.frameCount","op":"changed"}' --timeout 10
-unity command runtime simulate_key --project-path /home/rem/Desktop/unity/cseg2 -- --key W --action up
-```
-
-- Press single-frame interaction/toggle keys:
+- Batch multi-step movement, key holds, `await Wait.Until(...)` positioning, and state reads into **one** scratch `.cs` script executed in a single `script eval --file` call (calling `InputSystem.Update()` after each movement/button `StateEvent`, and clearing movement keys in `finally` to prevent stuck keys). Note: `runtime simulate_key` is only suitable for one-shot held-input actions (`interactAction` / `PlayerMotor`), not multi-step walks or `wasPressedThisFrame` checks (`DebugHudView`).
 
 ```bash
-unity command runtime simulate_key --project-path /home/rem/Desktop/unity/cseg2 -- --key E --action press
+unity command script eval --project-path /home/rem/Desktop/unity/cseg2 --format json -- --file /path/to/scratch/DriveFeature.cs
 ```
 
-- Read live state and TMP UI text after the input settles:
-
-```bash
-unity command script eval --project-path /home/rem/Desktop/unity/cseg2 -- --code 'var p = UnityEngine.GameObject.Find("/Player"); var s = UnityEngine.GameObject.Find("/GameSession").GetComponent<Clearance.Runtime.GameSession>(); var prompt = UnityEngine.GameObject.Find("/DebugHudCanvas/PromptText").GetComponent<TMPro.TMP_Text>().text; var feedback = UnityEngine.GameObject.Find("/DebugHudCanvas/FeedbackText").GetComponent<TMPro.TMP_Text>().text; return $"{p.transform.position}|{s.State.Stamps}|{s.State.Stage}|{prompt}|{feedback}";'
-```
+- For `MonoBehaviour.Update()` checks that read `Keyboard.current.<key>.wasPressedThisFrame` (e.g., `DebugHudView`), queue `StateEvent.From(Keyboard.current, out var ptr)` **without** calling `InputSystem.Update()`, await `Wait.Until(() => Time.frameCount > f0)`, then queue key release.
 
 ## 4. Evidence
 

@@ -22,14 +22,13 @@ Preconditions:
 - `Assets/_Project/Scenes/Campus.unity` is open and Play Mode is advancing (`Time.frameCount` changed).
 - `DebugHudView` starts with `showDebugStatus == false`.
 
-- **Verify hidden default.** Read `UnityEngine.GameObject.Find("/DebugHudCanvas").transform.Find("StatusText").gameObject.activeSelf` via `script eval` and press `F1` (`runtime simulate_key -- --key F1 --action press`). `activeSelf` is `false` and `GameSession.State.Attention` remains `0`.
-- **Toggle HUD open.** Run `unity command runtime simulate_key --project-path /home/rem/Desktop/unity/cseg2 -- --key F12 --action press` and advance a frame. `StatusText.activeSelf` becomes `true` and `TMP_Text.text` shows `Clock: 07:00`, `Attention: 0/6`, `Stamps: 0/5`, `Stage: Prologue`.
-- **Exercise debug hotkeys.** Press `F1`, `F2`, and `F3` (`runtime simulate_key -- --key <Key> --action press`). `Attention` increments then lowers by 1 on stamp, `ClockMinutes` advances from `420` (`07:00`) to `435` (`07:15`), `Stamps` becomes `1`, and `StatusText.text` reflects all updates.
-- **Toggle HUD closed.** Press `Backquote` (`--key Backquote --action press`). `StatusText.activeSelf` returns to `false`.
+- **Verify hidden default.** Confirm `GameObject.Find("/DebugHudCanvas").transform.Find("StatusText").gameObject.activeSelf` is `false`.
+- **Toggle HUD open, exercise hotkeys, and close HUD in one batched `script eval --file` call.** Inside the script, queue `StateEvent.From(Keyboard.current, out var ptr)` for `f12Key` (`1f`) **without** calling `InputSystem.Update()`, `await Wait.Until(() => Time.frameCount > f0)` so `DebugHudView.Update()` observes `wasPressedThisFrame == true`, then queue `f12Key` (`0f`). `StatusText.activeSelf` becomes `true` and `TMP_Text.text` shows `Clock: 7:00 AM`, `Attention: 0/6`, `Stamps: 0/5`, `Stage: Prologue`. Use the same `StateEvent` + frame-advance pattern for `f1Key`, `f2Key`, `f3Key`, and `backquoteKey` (closing `StatusText` back to `activeSelf == false`).
 - **Proof.** Capture `Logs/verify-clearance/debug-hud/hud-open.png` while `StatusText` is visible and verify 0 console errors.
 
 ## Gotchas
 
+- `runtime simulate_key` flushes `InputSystem.Update()` synchronously out-of-band, clearing `KeyControl.wasPressedThisFrame` before `DebugHudView.Update()` runs. Queue a `StateEvent` onto `Keyboard.current` without calling `InputSystem.Update()` and advance one frame (`Wait.Until(() => Time.frameCount > f0)`) so the PlayerLoop delivers `wasPressedThisFrame` to `DebugHudView.Update()`.
 - `DebugHudView` compiles hotkeys inside `#if UNITY_EDITOR`, so `F12`/`Backquote`/`F1`/`F2`/`F3` do not exist in standalone player builds.
 - Pressing `F1` while `showDebugStatus` is `false` intentionally does nothing; open the HUD first when using hotkeys to reach later stages.
 - `StatusText` is on a `ScreenSpaceOverlay` canvas; use `capture game_view -- --source camera --overlay true` so the overlay text renders into the screenshot.
