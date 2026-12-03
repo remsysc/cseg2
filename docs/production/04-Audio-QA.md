@@ -29,7 +29,8 @@ Owns: all sound and music, the test plan, playtests, the bug tracker, and the cr
 | `sfx_chalk_writing_loop`, `sfx_broom_sweep` | Ma'am Reyes, Mang Celso | P2 | W10 |
 | `sfx_quiz_correct`, `sfx_quiz_wrong`, `sfx_lights_dim` | library quiz | P1 | W10 |
 | `sfx_pen_scratch`, `sfx_noon_bell` | capture, LATE ending | P1 | W10 |
-| `amb_dread_drone_loop`, `sfx_heartbeat_loop` | Attention layers | P1 | W10 |
+| `amb_dread_drone_loop`, `sfx_heartbeat_loop` | Attention layers + proximity heartbeat (speeds up as Watcher / Shadow Echo nears) | P1 | W10 |
+| `sfx_brownout_flicker`, `sfx_radio_flood_loop`, `sfx_timba_fill` | House Prologue (brownout, radio weather warning, backyard *timba*) | P1 | W4 |
 | `sfx_ui_click`, `sfx_ui_hover`, `sfx_notebook_open`, `sfx_pause` | UI | P2 | W10 |
 | `sfx_sting_cr`, `sfx_sting_photo`, `sfx_sting_ending` | the only 3 stings in the game | P1 | W14 |
 | `mus_title_loop`, `mus_chase_loop` | title screen & Watcher chase | P1 | W14 |
@@ -51,11 +52,13 @@ Owns: all sound and music, the test plan, playtests, the bug tracker, and the cr
 
 A checklist spreadsheet. Each row: `id`, `area`, `steps`, `expected result`, `pass/fail`, `build tested`. Must cover at least:
 
+- **2.5D Isometric POV & Y-Sorting:** characters and props sort cleanly by ground pivot (`CustomAxis`) when walking behind/in front of furniture; isometric wall colliders block cleanly without snagging doorways.
+- **Prelim Checklist Coverage:** distinguishable character/prop placeholders, playable House + Backyard greybox, Item Investigate descriptions, Inventory items, Simple UI readability, and Visual Novel dialogue flow.
 - **Full runs:** one run for each ending — CLEARED, CLEARED + true epilogue (all 4 pages), PRESENT, LATE.
 - **Clock:** clean run arrives at 10:20; every cost in concept doc §5.1 applies once; 12:00 triggers LATE immediately.
 - **Attention:** each source in §5.2 changes the eye; capped below the chase before Stamp 3; chase at full eye from Stamp 3.
 - **Puzzles:** every wrong search spot; every wrong bin; the clearance slip rejected by both bins; puzzle can't get stuck.
-- **Watcher:** hiding works, moving while hidden reveals you, safe zones end the chase, capture restores the last stamp with +30 min.
+- **Watcher & Shadow Echoes:** hiding works (including ducking into Hide Spots during a chase), moving while hidden reveals you, proximity heartbeat speeds up as enemy nears, safe zones end the chase, touching a Shadow Echo or capture restores the last stamp with +30 min.
 - **Doors:** each locked door refuses before its stamp and opens after.
 - **Pause and save:** pause freezes everything; Continue resumes at the last stamp; finishing an ending deletes the save; volume settings persist.
 - **General:** no soft-locks, no text overflowing the dialogue box, 0 visible errors.

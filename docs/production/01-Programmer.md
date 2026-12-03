@@ -1,10 +1,11 @@
 # Programmer Deliverables — [name]
 
-Owns: the Unity project (6000.6, URP 2D), all C# code, scenes, importing all assets, builds. See [00-Production-Plan.md](00-Production-Plan.md) for the full semester timeline.
+Group: **Two Direction (3CS-B)** · Owns: the Unity project (6000.6, URP 2D, 2D Isometric 2.5D), all C# code, scenes, importing all assets, builds. See [00-Production-Plan.md](00-Production-Plan.md) for the full semester timeline.
 
 ## 1. Engineering Rules
 
-- **Pure core, thin shell.** Rules (clock, Attention, stamps, endings, puzzles, save data) live in plain C# with no `MonoBehaviour`, covered by EditMode tests. MonoBehaviours only read input, move things, and display state.
+- **Pure core, thin shell.** Rules (clock, Attention, stamps, endings, puzzles, inventory, save data) live in plain C# with no `MonoBehaviour`, covered by EditMode tests. MonoBehaviours only read input, move things, and display state.
+- **2D Isometric (2.5D) POV.** `Grid` uses `CellLayout.Isometric` (`1 × 0.5` units, `64 PPU`), `Renderer2D` sorts by `CustomAxis (0, 1, -0.26)` with `SpriteSortPoint.Pivot` at ground contact, and `PlayerMotor` applies `IsometricYScale = 0.5f` so ground-plane speed is uniform in all 8 directions.
 - **Typed states.** Enums (`QuestStage`, `WatcherState`, `EndingType`) instead of boolean flags.
 - **Content as data.** Dialogue, quiz, puzzles, pages as ScriptableObjects, imported from the Writer's CSV.
 - **No comments in code**; names carry the intent.
@@ -25,7 +26,7 @@ Assets/_Project/
   Art/  Audio/  Prefabs/  Scenes/
 ```
 
-Scenes: `Title`, `Campus`, `Ending`.
+Scenes: `Title`, `House` (Prologue — locked), `Campus` (campus stamps/rooms provisional), `Ending`.
 
 Installed packages to use (no new dependencies needed): Input System, 2D Tilemap + Extras, 2D Animation, Aseprite Importer, URP 2D (2D lights), Test Framework, uGUI/TextMeshPro, Timeline.
 
@@ -99,7 +100,7 @@ Implements concept doc §5.6.
 
 | Term / Weeks | Programmer focus |
 | --- | --- |
-| **Prelim (W3–W5)** | Greybox full campus from Writer's map v1; CSV → ScriptableObject dialogue importer; Dialogue UI with choices; import Gate/Registrar art & Dani sprite; Prelim prototype freeze (Stamp 1 playable) |
-| **Midterm (W7–W11)** | Stamp 2 (Juan's Memory, Sprint, CR stall); Stamp 3 (trash sorting, Faculty Room, class photo, Attention eye HUD); Stamp 4 (library quiz, dimming, lockdown); Stamp 5 (Canteen); Watcher AI (vantage points, breadcrumb chase, hide spots, Safe Zones, capture → checkpoint); Midterm Alpha freeze |
+| **Prelim (W3–W5)** | 2.5D Isometric 2-story `House` greybox (`StairInteractable`, `CompositeCollider2D` wall geometry, 2F bedroom/hallway, 1F living/dining/kitchen, backyard) + *Paper Lily*-style moody 2D point lighting; distinguishable character & prop placeholders; `InspectableProp` item investigation + Inventory system; Simple UI HUD; CSV → ScriptableObject Visual Novel dialogue importer & Dialogue UI; Prelim prototype freeze |
+| **Midterm (W7–W11)** | Campus Stamps 2–5 *(provisional)*; *Ang Bantay sa Balete* neutral encounter; progressive NPC repeated-talk tiers; Watcher AI (vantage points, breadcrumb chase, hiding during chase, Safe Zones, capture → checkpoint); lethal Shadow Echoes (Stamps 3–5 fixed patrols); Midterm Alpha freeze |
 | **Finals (W13–W15)** | Endings scene (CLEARED + epilogue, PRESENT, LATE); Notebook UI; Title screen; Pause menu (`Time.timeScale = 0`); JSON save/Continue (`persistentDataPath`) + `PlayerPrefs` volume; Audio manager + dread layer + 3 stings; Particles, 2D light stage relighting, camera shake; Beta freeze |
 | **Release (W16–W18)** | Bug fixes from QA & outside playtests, performance check, final Windows build, submission package |

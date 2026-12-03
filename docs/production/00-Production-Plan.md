@@ -1,5 +1,7 @@
 # Production Plan — Last Day Clearance (CSEG2)
 
+Group: **Two Direction** · Section: **3CS-B** · Genre: **2.5D Isometric Psychological Horror Puzzle Escape**
+
 Source of truth for the game: [Last-Day-Clearance-Refined-Concept.md](../Last-Day-Clearance-Refined-Concept.md). If anything here conflicts with the concept doc, the concept doc wins — raise it in the group chat.
 
 ## 1. Team
@@ -20,10 +22,10 @@ Aligned with the class schedule and CSEG2 syllabus grading periods. Exam weeks, 
 | School Week | Dates | Mode | Milestone / Focus |
 | --- | --- | --- | --- |
 | **W2 (Dev W1)** | **Nov 30 – Dec 6, 2026** | Online | **Foundations:** project setup, `RunState` & puzzle cores tested, movement & interaction, map layout v1, art style locked, sound list approved |
-| W3 | Dec 7 – Dec 13, 2026 | F2F | Greybox campus, doors, `GameSession` + debug HUD, Pixel Perfect camera, Stamp 1 loop playable; Dani sprite + core tileset; Prologue–Stamp 2 script |
-| W4 | Dec 14 – Dec 20, 2026 | Online | CSV → ScriptableObject dialogue importer, Dialogue UI, import Gate/Registrar art & first SFX |
+| W3 | Dec 7 – Dec 13, 2026 | F2F | 2.5D Isometric POV (`House.unity` + `Campus.unity` greybox), distinguishable character/prop placeholders, item investigation (`InspectableProp`), `GameSession` + simple debug UI, Pixel Perfect camera (`64 PPU`); Luna sprite + house/core 2.5D tilesets; Prologue–Stamp 2 script |
+| W4 | Dec 14 – Dec 20, 2026 | Online | Inventory System + Item Investigate UI, CSV → ScriptableObject Visual Novel dialogue importer & UI, import Gate/Registrar art & first SFX |
 | *Break* | *Dec 21 – Jan 3* | *Holiday* | *No mandatory work* |
-| W5 | Jan 4 – Jan 10, 2027 | F2F | **Prelim Prototype Freeze:** Prologue + Stamp 1 playable with real art/dialogue, clean collisions & movement |
+| W5 | Jan 4 – Jan 10, 2027 | F2F | **Prelim Prototype Freeze:** 2.5D Isometric House Prologue + Stamp 1 playable with distinguishable placeholders/art, VN dialogues, Inventory, Item Investigate, Simple UI, and puzzles |
 | W6 | Jan 11 – Jan 17, 2027 | **PRELIM EXAM** | Exam week (no dev sprint) |
 
 ### Midterm — Mechanics, Puzzles & AI (Syllabus: Interactions, Spawning, Health/Attention, Hazards, AI)
@@ -71,7 +73,7 @@ CSEG2-LastDayClearance/
   06-credits/   (licenses and credits sheet)
 ```
 
-File naming: lowercase, underscores, prefix by type — `chr_` characters, `tile_` tiles, `prop_` props, `ui_` UI, `vfx_` effects, `amb_` ambience, `sfx_` sound effects, `mus_` music. Example: `chr_dani_walk_down.aseprite`, `sfx_stamp_thump.wav`.
+File naming: lowercase, underscores, prefix by type — `chr_` characters, `tile_` tiles, `prop_` props, `ui_` UI, `vfx_` effects, `amb_` ambience, `sfx_` sound effects, `mus_` music. Example: `chr_luna_walk_down.aseprite`, `sfx_stamp_thump.wav`.
 
 A delivery is not done until it is (1) in the right folder, (2) named correctly, (3) listed in the credits sheet if anything third-party was used.
 

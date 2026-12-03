@@ -8,9 +8,11 @@ namespace Clearance.Runtime
     {
         public const float WalkSpeed = 3f;
         public const float SprintSpeed = 5.5f;
+        public const float IsometricYScale = 0.5f;
 
         [SerializeField] private GameSession session;
         [SerializeField] private InputActionAsset inputActions;
+        [SerializeField] private SpriteRenderer visualRenderer;
 
         private Rigidbody2D _body;
         private InputAction _moveAction;
@@ -20,6 +22,7 @@ namespace Clearance.Runtime
         private bool _overrideSprint;
 
         public Vector2 FacingDirection { get; private set; } = Vector2.down;
+        public Vector2 IsometricFacing => new Vector2(FacingDirection.x, FacingDirection.y * IsometricYScale);
         public bool IsMoving { get; private set; }
         public bool IsSprinting { get; private set; }
 
@@ -66,7 +69,11 @@ namespace Clearance.Runtime
 
             if (IsMoving)
             {
-                FacingDirection = ToCardinalDirection(direction);
+                FacingDirection = SnapEightWay(direction);
+                if (visualRenderer != null && Mathf.Abs(direction.x) > 0.01f)
+                {
+                    visualRenderer.flipX = direction.x < 0f;
+                }
             }
 
             bool sprintHeld = _hasInputOverride
@@ -77,15 +84,20 @@ namespace Clearance.Runtime
             IsSprinting = IsMoving && sprintHeld && canSprint;
 
             float speed = IsSprinting ? SprintSpeed : WalkSpeed;
-            _body.linearVelocity = direction * speed;
+            _body.linearVelocity = new Vector2(direction.x, direction.y * IsometricYScale) * speed;
         }
 
-        public void Configure(GameSession targetSession, InputActionAsset actions)
+        public void Configure(GameSession targetSession, InputActionAsset actions, SpriteRenderer visual = null)
         {
             session = targetSession;
             inputActions = actions;
+            if (visual != null)
+            {
+                visualRenderer = visual;
+            }
+
             BindActions();
-            if (isActiveAndEnabled)
+            if (Application.isPlaying && isActiveAndEnabled)
             {
                 _moveAction?.Enable();
                 _sprintAction?.Enable();
@@ -128,14 +140,11 @@ namespace Clearance.Runtime
             _sprintAction = playerMap.FindAction("Sprint", false);
         }
 
-        private static Vector2 ToCardinalDirection(Vector2 vector)
+        private static Vector2 SnapEightWay(Vector2 vector)
         {
-            if (Mathf.Abs(vector.x) >= Mathf.Abs(vector.y))
-            {
-                return vector.x >= 0f ? Vector2.right : Vector2.left;
-            }
-
-            return vector.y >= 0f ? Vector2.up : Vector2.down;
+            float angle = Mathf.Atan2(vector.y, vector.x);
+            float octant = Mathf.Round(angle / (Mathf.PI * 0.25f)) * (Mathf.PI * 0.25f);
+            return new Vector2(Mathf.Cos(octant), Mathf.Sin(octant)).normalized;
         }
     }
 }

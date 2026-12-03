@@ -55,14 +55,28 @@ namespace Clearance.Tests.PlayMode
         {
             yield return new WaitForFixedUpdate();
 
-            Vector3 startCardinal = motor.transform.position;
+            Vector3 startRight = motor.transform.position;
             motor.SetInputOverride(Vector2.right, false);
             for (int i = 0; i < 10; i++)
             {
                 yield return new WaitForFixedUpdate();
             }
 
-            float cardinalDistance = Vector3.Distance(startCardinal, motor.transform.position);
+            float rightDistance = IsometricDistance(startRight, motor.transform.position);
+
+            motor.SetInputOverride(Vector2.zero, false);
+            yield return new WaitForFixedUpdate();
+            motor.transform.position = Vector3.zero;
+            Physics2D.SyncTransforms();
+
+            Vector3 startUp = motor.transform.position;
+            motor.SetInputOverride(Vector2.up, false);
+            for (int i = 0; i < 10; i++)
+            {
+                yield return new WaitForFixedUpdate();
+            }
+
+            float upDistance = IsometricDistance(startUp, motor.transform.position);
 
             motor.SetInputOverride(Vector2.zero, false);
             yield return new WaitForFixedUpdate();
@@ -76,10 +90,18 @@ namespace Clearance.Tests.PlayMode
                 yield return new WaitForFixedUpdate();
             }
 
-            float diagonalDistance = Vector3.Distance(startDiagonal, motor.transform.position);
+            float diagonalDistance = IsometricDistance(startDiagonal, motor.transform.position);
 
-            Assert.That(cardinalDistance, Is.GreaterThan(0.1f));
-            Assert.That(diagonalDistance, Is.EqualTo(cardinalDistance).Within(0.05f));
+            Assert.That(rightDistance, Is.GreaterThan(0.1f));
+            Assert.That(upDistance, Is.EqualTo(rightDistance).Within(0.05f));
+            Assert.That(diagonalDistance, Is.EqualTo(rightDistance).Within(0.05f));
+        }
+
+        private static float IsometricDistance(Vector3 a, Vector3 b)
+        {
+            float dx = b.x - a.x;
+            float dy = (b.y - a.y) / PlayerMotor.IsometricYScale;
+            return Mathf.Sqrt(dx * dx + dy * dy);
         }
 
         [UnityTest]

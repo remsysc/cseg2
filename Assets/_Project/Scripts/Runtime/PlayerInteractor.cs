@@ -56,11 +56,20 @@ namespace Clearance.Runtime
             }
         }
 
+        private void OnDestroy()
+        {
+            if (interactAction != null)
+            {
+                interactAction.performed -= OnInteractPerformed;
+                interactAction.Disable();
+            }
+        }
+
         private void FixedUpdate()
         {
             if (motor != null)
             {
-                transform.localPosition = (Vector3)(motor.FacingDirection * sensorOffset);
+                transform.localPosition = (Vector3)(motor.IsometricFacing * sensorOffset);
             }
 
             RefreshTarget();
@@ -97,7 +106,7 @@ namespace Clearance.Runtime
 
             BindAction();
 
-            if (isActiveAndEnabled && interactAction != null)
+            if (Application.isPlaying && isActiveAndEnabled && interactAction != null)
             {
                 interactAction.performed += OnInteractPerformed;
                 interactAction.Enable();
