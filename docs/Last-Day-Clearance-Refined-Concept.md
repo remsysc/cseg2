@@ -41,9 +41,9 @@ Group: Two Direction (3CS-B) · Working title (was *First Day Clearance*) · Eng
 | Character Placeholder | Distinguishable upright 2.5D sprites (Luna's uniform/lanyard vs. NPC silhouettes) |
 | 2D Isometric (2.5D) | 2:1 diamond floor grid (`1×0.5` units, `64 PPU`), extruded 2.5D walls with cutaway front edges, Y-axis depth sorting |
 | Puzzles | Prologue tasks + core Stamp puzzles (`JuanMemoryPuzzle`, `TrashSortingPuzzle`) |
-| Inventory System | Carried clearance items, *baon*/salt handkerchief, IDs, coupons, and notebook pages |
-| Item Investigate | Interactable props (`InspectableProp`) surfacing environmental clues and lore descriptions |
-| Simple UI | Clean HUD (clock, stamps, Attention, interaction prompt, feedback) and inventory/clue readout |
+| Inventory System | Traditional empty-at-start 4×3 grid inventory (`Tab` / `I`) holding all picked-up items, Clearance Form, and notes with zero uncollected hints |
+| Item Investigate | Interactable props (`InspectableProp`, `NotePickupInteractable`) surfacing environmental clues, lore descriptions, and dynamic gameplay objective acknowledgments |
+| Simple UI | English UI screens (Tagalog limited to dialogue/descriptions), minimal gameplay HUD (event-driven clock beat toast, interaction prompt, Attention vignette), Pause menu (`Resume`, `Inventory [Tab]`, `Objectives [O]`, audio sliders, `Quit to Title`), and a centered animated ballpen Objectives notepad modal with strikethrough and `< Prev` / `Next >` pagination |
 | Visual Novel Dialogues | Character speaker box, choices, and Taglish narrative beats |
 
 ---

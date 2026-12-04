@@ -65,10 +65,10 @@ Priority: **P1** = required for gameplay, **P2** = required for final look, **S*
 
 | File | Notes | Priority | Target School Week |
 | --- | --- | --- | --- |
-| `ui_dialogue_box`, `ui_prompt_icon`, `ui_inventory`, pixel font (with license) | 9-slice VN dialogue box, simple inventory/investigate frame | P1 | W4 |
+| `ui_dialogue_box`, `ui_prompt_icon`, `ui_inventory_slot` (normal + selected), 24×24 pixel-art inventory item/note icons, pixel font (with license) | 9-slice VN dialogue box, English UI screens (Baybayin emblems kept as visual motifs), traditional 4×3 grid inventory with zero uncollected hints | P1 | W4 |
 | `ui_attention_eye` | 7 frames, closed (0) → wide open (6), ~32×32 | P1 | W8 |
-| `ui_notebook`, `ui_clearance_form` | open-notebook bg, 6-box form, normal + 1987 stamp marks | P1 | W13 |
-| `ui_hud_frame`, `ui_pause_menu` | objective + clock panels, pause panel + buttons | P2 | W14 |
+| `ui_objective_notepad`, `ui_ballpen_strike`, `ui_clearance_form` | Centered spiral-bound aged-paper Objectives notepad modal, wavy ballpen strikethrough, stamp marks | P1 | W13 |
+| `ui_hud_frame`, `ui_pause_menu` | Event-driven clock beat toast, Pause panel (`Resume`, `Inventory [Tab]`, `Objectives [O]`, audio sliders, `Quit to Title`) | P2 | W14 |
 
 ### Full illustrations (640×360)
 

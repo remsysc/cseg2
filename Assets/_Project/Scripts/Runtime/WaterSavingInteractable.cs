@@ -6,10 +6,10 @@ namespace Clearance.Runtime
     public sealed class WaterSavingInteractable : MonoBehaviour, IInteractable
     {
         [SerializeField] private GameSession session;
-        [SerializeField] private string displayName = "Faucet & Timba";
-        [SerializeField] private string lockedPrompt = "Check Faucet & Timba";
-        [SerializeField] private string readyPrompt = "Fill Timba with Water";
-        [SerializeField] private string completedPrompt = "Inspect Full Timba";
+        [SerializeField] private string displayName = "Faucet & Bucket";
+        [SerializeField] private string lockedPrompt = "Check Faucet & Bucket";
+        [SerializeField] private string readyPrompt = "Fill Water Bucket";
+        [SerializeField] private string completedPrompt = "Inspect Full Bucket";
         [SerializeField] private string requiresClearanceMessage = "Grab your Clearance Form first before saving water.";
         [SerializeField] private string savedWaterMessage = "You fill the blue timba with water before another brownout hits. Cold rain drips from the eaves.";
         [SerializeField] private string alreadySavedMessage = "The blue timba is already filled to the brim.";
@@ -59,7 +59,13 @@ namespace Clearance.Runtime
 
         public void Interact(InteractionContext context)
         {
-            PrologueWaterSaveResult result = context.Session.State.TrySaveWater();
+            RunState state = context.Session.State;
+            PrologueWaterSaveResult result = state.TrySaveWater();
+            if (result == PrologueWaterSaveResult.Saved && state.HasClearanceForm && state.HasSchoolId)
+            {
+                state.AcknowledgeObjective(ObjectiveIds.HeadToSchool, "Head out for San Isidro High");
+            }
+
             string detail = result switch
             {
                 PrologueWaterSaveResult.Saved => savedWaterMessage,
