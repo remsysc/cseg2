@@ -8,132 +8,143 @@ namespace Clearance.Runtime
     {
         public const float WalkSpeed = 3f;
         public const float SprintSpeed = 5.5f;
+        public const float IsometricYScale = 0.5f;
 
         [SerializeField] private GameSession session;
         [SerializeField] private InputActionAsset inputActions;
+        [SerializeField] private SpriteRenderer visualRenderer;
 
-        private Rigidbody2D body;
-        private InputAction moveAction;
-        private InputAction sprintAction;
-        private bool hasInputOverride;
-        private Vector2 overrideMove;
-        private bool overrideSprint;
+        private Rigidbody2D _body;
+        private InputAction _moveAction;
+        private InputAction _sprintAction;
+        private bool _hasInputOverride;
+        private Vector2 _overrideMove;
+        private bool _overrideSprint;
 
         public Vector2 FacingDirection { get; private set; } = Vector2.down;
+        public Vector2 IsometricFacing => new Vector2(FacingDirection.x, FacingDirection.y * IsometricYScale);
         public bool IsMoving { get; private set; }
         public bool IsSprinting { get; private set; }
 
         private void Awake()
         {
-            body = GetComponent<Rigidbody2D>();
-            body.bodyType = RigidbodyType2D.Dynamic;
-            body.gravityScale = 0f;
-            body.constraints = RigidbodyConstraints2D.FreezeRotation;
-            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            _body = GetComponent<Rigidbody2D>();
+            _body.bodyType = RigidbodyType2D.Dynamic;
+            _body.gravityScale = 0f;
+            _body.constraints = RigidbodyConstraints2D.FreezeRotation;
+            _body.interpolation = RigidbodyInterpolation2D.Interpolate;
             BindActions();
         }
 
         private void Start()
         {
             Debug.Assert(session != null, "PlayerMotor requires a GameSession reference.");
+
         }
 
         private void OnEnable()
         {
-            moveAction?.Enable();
-            sprintAction?.Enable();
+            _moveAction?.Enable();
+            _sprintAction?.Enable();
         }
 
         private void OnDisable()
         {
-            moveAction?.Disable();
-            sprintAction?.Disable();
-            if (body != null)
+            _moveAction?.Disable();
+            _sprintAction?.Disable();
+            if (_body != null)
             {
-                body.linearVelocity = Vector2.zero;
+                _body.linearVelocity = Vector2.zero;
             }
         }
 
         private void FixedUpdate()
         {
-            Vector2 rawInput = hasInputOverride
-                ? overrideMove
-                : (moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero);
+            Vector2 rawInput = _hasInputOverride
+                ? _overrideMove
+                : (_moveAction != null ? _moveAction.ReadValue<Vector2>() : Vector2.zero);
 
             Vector2 direction = rawInput.sqrMagnitude > 0.0001f ? rawInput.normalized : Vector2.zero;
             IsMoving = direction.sqrMagnitude > 0f;
 
             if (IsMoving)
             {
-                FacingDirection = ToCardinalDirection(direction);
+                FacingDirection = SnapEightWay(direction);
+                if (visualRenderer != null && Mathf.Abs(direction.x) > 0.01f)
+                {
+                    visualRenderer.flipX = direction.x < 0f;
+                }
             }
 
-            bool sprintHeld = hasInputOverride
-                ? overrideSprint
-                : (sprintAction != null && sprintAction.IsPressed());
+            bool sprintHeld = _hasInputOverride
+                ? _overrideSprint
+                : (_sprintAction != null && _sprintAction.IsPressed());
 
             bool canSprint = session != null && session.State.IsSprintUnlocked;
             IsSprinting = IsMoving && sprintHeld && canSprint;
 
             float speed = IsSprinting ? SprintSpeed : WalkSpeed;
-            body.linearVelocity = direction * speed;
+            _body.linearVelocity = new Vector2(direction.x, direction.y * IsometricYScale) * speed;
         }
 
-        public void Configure(GameSession targetSession, InputActionAsset actions)
+        public void Configure(GameSession targetSession, InputActionAsset actions, SpriteRenderer visual = null)
         {
             session = targetSession;
             inputActions = actions;
-            BindActions();
-            if (isActiveAndEnabled)
+            if (visual != null)
             {
-                moveAction?.Enable();
-                sprintAction?.Enable();
+                visualRenderer = visual;
+            }
+
+            BindActions();
+            if (Application.isPlaying && isActiveAndEnabled)
+            {
+                _moveAction?.Enable();
+                _sprintAction?.Enable();
             }
         }
 
+
         public void SetInputOverride(Vector2 move, bool sprint)
         {
-            hasInputOverride = true;
-            overrideMove = move;
-            overrideSprint = sprint;
+            _hasInputOverride = true;
+            _overrideMove = move;
+            _overrideSprint = sprint;
         }
 
         public void ClearInputOverride()
         {
-            hasInputOverride = false;
-            overrideMove = Vector2.zero;
-            overrideSprint = false;
+            _hasInputOverride = false;
+            _overrideMove = Vector2.zero;
+            _overrideSprint = false;
         }
 
         private void BindActions()
         {
             if (inputActions == null)
             {
-                moveAction = null;
-                sprintAction = null;
+                _moveAction = null;
+                _sprintAction = null;
                 return;
             }
 
             InputActionMap playerMap = inputActions.FindActionMap("Player", false);
             if (playerMap == null)
             {
-                moveAction = null;
-                sprintAction = null;
+                _moveAction = null;
+                _sprintAction = null;
                 return;
             }
 
-            moveAction = playerMap.FindAction("Move", false);
-            sprintAction = playerMap.FindAction("Sprint", false);
+            _moveAction = playerMap.FindAction("Move", false);
+            _sprintAction = playerMap.FindAction("Sprint", false);
         }
 
-        private static Vector2 ToCardinalDirection(Vector2 vector)
+        private static Vector2 SnapEightWay(Vector2 vector)
         {
-            if (Mathf.Abs(vector.x) >= Mathf.Abs(vector.y))
-            {
-                return vector.x >= 0f ? Vector2.right : Vector2.left;
-            }
-
-            return vector.y >= 0f ? Vector2.up : Vector2.down;
+            float angle = Mathf.Atan2(vector.y, vector.x);
+            float octant = Mathf.Round(angle / (Mathf.PI * 0.25f)) * (Mathf.PI * 0.25f);
+            return new Vector2(Mathf.Cos(octant), Mathf.Sin(octant)).normalized;
         }
     }
 }

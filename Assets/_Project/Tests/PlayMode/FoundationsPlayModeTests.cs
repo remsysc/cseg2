@@ -55,14 +55,28 @@ namespace Clearance.Tests.PlayMode
         {
             yield return new WaitForFixedUpdate();
 
-            Vector3 startCardinal = motor.transform.position;
+            Vector3 startRight = motor.transform.position;
             motor.SetInputOverride(Vector2.right, false);
             for (int i = 0; i < 10; i++)
             {
                 yield return new WaitForFixedUpdate();
             }
 
-            float cardinalDistance = Vector3.Distance(startCardinal, motor.transform.position);
+            float rightDistance = IsometricDistance(startRight, motor.transform.position);
+
+            motor.SetInputOverride(Vector2.zero, false);
+            yield return new WaitForFixedUpdate();
+            motor.transform.position = Vector3.zero;
+            Physics2D.SyncTransforms();
+
+            Vector3 startUp = motor.transform.position;
+            motor.SetInputOverride(Vector2.up, false);
+            for (int i = 0; i < 10; i++)
+            {
+                yield return new WaitForFixedUpdate();
+            }
+
+            float upDistance = IsometricDistance(startUp, motor.transform.position);
 
             motor.SetInputOverride(Vector2.zero, false);
             yield return new WaitForFixedUpdate();
@@ -76,10 +90,18 @@ namespace Clearance.Tests.PlayMode
                 yield return new WaitForFixedUpdate();
             }
 
-            float diagonalDistance = Vector3.Distance(startDiagonal, motor.transform.position);
+            float diagonalDistance = IsometricDistance(startDiagonal, motor.transform.position);
 
-            Assert.That(cardinalDistance, Is.GreaterThan(0.1f));
-            Assert.That(diagonalDistance, Is.EqualTo(cardinalDistance).Within(0.05f));
+            Assert.That(rightDistance, Is.GreaterThan(0.1f));
+            Assert.That(upDistance, Is.EqualTo(rightDistance).Within(0.05f));
+            Assert.That(diagonalDistance, Is.EqualTo(rightDistance).Within(0.05f));
+        }
+
+        private static float IsometricDistance(Vector3 a, Vector3 b)
+        {
+            float dx = b.x - a.x;
+            float dy = (b.y - a.y) / PlayerMotor.IsometricYScale;
+            return Mathf.Sqrt(dx * dx + dy * dy);
         }
 
         [UnityTest]
@@ -176,6 +198,103 @@ namespace Clearance.Tests.PlayMode
             Assert.That(session.State.Stamps, Is.EqualTo(1));
             Assert.That(door.IsOpen, Is.True);
             Assert.That(doorCollider.enabled, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator BackyardWaterSavingRequiresClearancePickupFirst()
+        {
+            var idObject = new GameObject("SchoolIdProp");
+            idObject.transform.SetParent(root.transform);
+            idObject.transform.position = new Vector3(-2f, 0f, 0f);
+            var idCollider = idObject.AddComponent<BoxCollider2D>();
+            idCollider.size = new Vector2(0.8f, 0.8f);
+            var idPickup = idObject.AddComponent<PrologueItemPickup>();
+            idPickup.Configure(
+                session,
+                PrologueItemKind.SchoolId,
+                "Entry Console",
+                "Pick Up San Isidro ID",
+                "Picked up ID.",
+                "Inspect Console",
+                "Already took ID.");
+
+            var clearanceObject = new GameObject("ClearanceProp");
+            clearanceObject.transform.SetParent(root.transform);
+            clearanceObject.transform.position = new Vector3(2f, 0f, 0f);
+            var clearanceCollider = clearanceObject.AddComponent<BoxCollider2D>();
+            clearanceCollider.size = new Vector2(0.8f, 0.8f);
+            var clearancePickup = clearanceObject.AddComponent<PrologueItemPickup>();
+            clearancePickup.Configure(
+                session,
+                PrologueItemKind.ClearanceForm,
+                "Spare Worktable",
+                "Pick Up Clearance Form",
+                "Picked up Clearance Form.",
+                "Inspect Worktable",
+                "Already took Clearance Form.");
+
+            var waterObject = new GameObject("BackyardFaucet_Timba");
+            waterObject.transform.SetParent(root.transform);
+            waterObject.transform.position = new Vector3(0f, -2f, 0f);
+            var waterCollider = waterObject.AddComponent<BoxCollider2D>();
+            waterCollider.size = new Vector2(0.8f, 0.8f);
+            var water = waterObject.AddComponent<WaterSavingInteractable>();
+            water.Configure(
+                session,
+                "Faucet & Timba",
+                "Check Faucet & Timba",
+                "Fill Timba with Water",
+                "Inspect Full Timba",
+                "Grab your Clearance Form first before saving water.",
+                "You fill the blue timba with water.",
+                "The blue timba is already filled.");
+
+            yield return new WaitForFixedUpdate();
+
+            motor.transform.position = new Vector3(-0.9f, 0f, 0f);
+            motor.SetInputOverride(Vector2.left, false);
+            yield return new WaitForFixedUpdate();
+            motor.SetInputOverride(Vector2.zero, false);
+            yield return new WaitForFixedUpdate();
+
+            Assert.That(interactor.TryInteract(), Is.True);
+            Assert.That(session.State.HasSchoolId, Is.True);
+            Assert.That(session.State.HasClearanceForm, Is.False);
+
+            motor.transform.position = new Vector3(0f, -0.9f, 0f);
+            motor.SetInputOverride(Vector2.down, false);
+            yield return new WaitForFixedUpdate();
+            motor.SetInputOverride(Vector2.zero, false);
+            yield return new WaitForFixedUpdate();
+
+            Assert.That(water.Prompt, Is.EqualTo("Check Faucet & Timba"));
+            Assert.That(interactor.TryInteract(), Is.True);
+            Assert.That(session.State.HasSavedWater, Is.False);
+            Assert.That(interactor.LastFeedback, Does.Contain("Clearance Form first"));
+
+            motor.transform.position = new Vector3(0.9f, 0f, 0f);
+            motor.SetInputOverride(Vector2.right, false);
+            yield return new WaitForFixedUpdate();
+            motor.SetInputOverride(Vector2.zero, false);
+            yield return new WaitForFixedUpdate();
+
+            Assert.That(interactor.TryInteract(), Is.True);
+            Assert.That(session.State.HasClearanceForm, Is.True);
+            Assert.That(water.Prompt, Is.EqualTo("Fill Timba with Water"));
+
+            motor.transform.position = new Vector3(0f, -0.9f, 0f);
+            motor.SetInputOverride(Vector2.down, false);
+            yield return new WaitForFixedUpdate();
+            motor.SetInputOverride(Vector2.zero, false);
+            yield return new WaitForFixedUpdate();
+
+            Assert.That(interactor.TryInteract(), Is.True);
+            Assert.That(session.State.HasSavedWater, Is.True);
+            Assert.That(water.Prompt, Is.EqualTo("Inspect Full Timba"));
+            Assert.That(interactor.LastFeedback, Does.Contain("fill the blue timba"));
+
+            Assert.That(interactor.TryInteract(), Is.True);
+            Assert.That(interactor.LastFeedback, Does.Contain("already filled"));
         }
     }
 }

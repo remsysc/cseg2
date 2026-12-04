@@ -239,5 +239,67 @@ namespace Clearance.Tests.EditMode
             Assert.That(restored.Stage, Is.EqualTo(original.Stage));
             Assert.That(restored.NotebookPages, Is.EquivalentTo(original.NotebookPages));
         }
+
+        [Test]
+        public void SavingWaterRequiresClearanceAndIgnoresSchoolIdOnly()
+        {
+            var state = new RunState();
+
+            Assert.That(state.HasClearanceForm, Is.False);
+            Assert.That(state.HasSchoolId, Is.False);
+            Assert.That(state.HasSavedWater, Is.False);
+            Assert.That(state.CanSaveWater, Is.False);
+            Assert.That(state.TrySaveWater(), Is.EqualTo(PrologueWaterSaveResult.RequiresClearance));
+            Assert.That(state.HasSavedWater, Is.False);
+
+            Assert.That(state.TryPickUpPrologueItem(PrologueItemKind.SchoolId), Is.True);
+            Assert.That(state.TryPickUpPrologueItem(PrologueItemKind.SchoolId), Is.False);
+            Assert.That(state.HasSchoolId, Is.True);
+            Assert.That(state.CanSaveWater, Is.False);
+            Assert.That(state.TrySaveWater(), Is.EqualTo(PrologueWaterSaveResult.RequiresClearance));
+            Assert.That(state.HasSavedWater, Is.False);
+        }
+
+        [Test]
+        public void SavingWaterSucceedsOnlyAfterClearanceAndIsIdempotent()
+        {
+            var state = new RunState();
+            int flagEvents = 0;
+            state.FlagSet += _ => flagEvents++;
+
+            Assert.That(state.TryPickUpPrologueItem(PrologueItemKind.ClearanceForm), Is.True);
+            Assert.That(state.TryPickUpPrologueItem(PrologueItemKind.ClearanceForm), Is.False);
+            Assert.That(state.HasClearanceForm, Is.True);
+            Assert.That(state.CanSaveWater, Is.True);
+            Assert.That(flagEvents, Is.EqualTo(1));
+
+            Assert.That(state.TrySaveWater(), Is.EqualTo(PrologueWaterSaveResult.Saved));
+            Assert.That(state.HasSavedWater, Is.True);
+            Assert.That(state.CanSaveWater, Is.False);
+            Assert.That(flagEvents, Is.EqualTo(2));
+
+            Assert.That(state.TrySaveWater(), Is.EqualTo(PrologueWaterSaveResult.AlreadySaved));
+            Assert.That(flagEvents, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void PrologueFlagsSurviveCheckpointAndSaveRoundTrip()
+        {
+            var state = new RunState();
+            state.TryPickUpPrologueItem(PrologueItemKind.ClearanceForm);
+            state.TryPickUpPrologueItem(PrologueItemKind.SchoolId);
+            state.TrySaveWater();
+            state.TakeCheckpoint();
+
+            RunState restored = RunState.FromSaveData(state.ToSaveData());
+            Assert.That(restored.HasClearanceForm, Is.True);
+            Assert.That(restored.HasSchoolId, Is.True);
+            Assert.That(restored.HasSavedWater, Is.True);
+
+            restored.RestoreCheckpoint();
+            Assert.That(restored.HasClearanceForm, Is.True);
+            Assert.That(restored.HasSchoolId, Is.True);
+            Assert.That(restored.HasSavedWater, Is.True);
+        }
     }
 }

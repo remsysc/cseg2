@@ -12,6 +12,7 @@ namespace Clearance.Runtime
         [SerializeField] private TMP_Text statusText;
         [SerializeField] private TMP_Text promptText;
         [SerializeField] private TMP_Text feedbackText;
+        [SerializeField] private bool showDebugStatus;
 
         private void OnEnable()
         {
@@ -22,6 +23,7 @@ namespace Clearance.Runtime
         {
             Debug.Assert(session != null, "DebugHudView requires a GameSession reference.");
             Debug.Assert(statusText != null, "DebugHudView requires a statusText reference.");
+            ApplyDebugVisibility();
             RefreshStatus();
             RefreshPrompt(interactor != null ? interactor.CurrentTarget : null);
             RefreshFeedback(interactor != null ? interactor.LastFeedback : string.Empty);
@@ -36,6 +38,18 @@ namespace Clearance.Runtime
         {
 #if UNITY_EDITOR
             if (session == null || session.State == null || Keyboard.current == null)
+            {
+                return;
+            }
+
+            if (Keyboard.current.f12Key.wasPressedThisFrame || Keyboard.current.backquoteKey.wasPressedThisFrame)
+            {
+                showDebugStatus = !showDebugStatus;
+                ApplyDebugVisibility();
+                RefreshStatus();
+            }
+
+            if (!showDebugStatus)
             {
                 return;
             }
@@ -71,9 +85,18 @@ namespace Clearance.Runtime
             promptText = promptLabel;
             feedbackText = feedbackLabel;
             Subscribe();
+            ApplyDebugVisibility();
             RefreshStatus();
             RefreshPrompt(interactor != null ? interactor.CurrentTarget : null);
             RefreshFeedback(interactor != null ? interactor.LastFeedback : string.Empty);
+        }
+
+        private void ApplyDebugVisibility()
+        {
+            if (statusText != null)
+            {
+                statusText.gameObject.SetActive(showDebugStatus);
+            }
         }
 
         private void Subscribe()
@@ -83,6 +106,7 @@ namespace Clearance.Runtime
                 session.ClockChanged += HandleClockChanged;
                 session.AttentionChanged += HandleAttentionChanged;
                 session.StampEarned += HandleStampEarned;
+                session.FlagSet += HandleFlagSet;
                 session.ChaseTriggered += HandleChaseOrLate;
                 session.BecameLate += HandleChaseOrLate;
             }
@@ -101,6 +125,7 @@ namespace Clearance.Runtime
                 session.ClockChanged -= HandleClockChanged;
                 session.AttentionChanged -= HandleAttentionChanged;
                 session.StampEarned -= HandleStampEarned;
+                session.FlagSet -= HandleFlagSet;
                 session.ChaseTriggered -= HandleChaseOrLate;
                 session.BecameLate -= HandleChaseOrLate;
             }
@@ -116,6 +141,12 @@ namespace Clearance.Runtime
         private void HandleAttentionChanged(int _) => RefreshStatus();
         private void HandleStampEarned(int _, QuestStage __) => RefreshStatus();
         private void HandleChaseOrLate() => RefreshStatus();
+
+        private void HandleFlagSet(RunFlag _)
+        {
+            RefreshStatus();
+            RefreshPrompt(interactor != null ? interactor.CurrentTarget : null);
+        }
 
         private void RefreshStatus()
         {
