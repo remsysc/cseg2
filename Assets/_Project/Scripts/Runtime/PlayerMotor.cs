@@ -20,11 +20,13 @@ namespace Clearance.Runtime
         private bool _hasInputOverride;
         private Vector2 _overrideMove;
         private bool _overrideSprint;
+        private bool _movementBlocked;
 
         public Vector2 FacingDirection { get; private set; } = Vector2.down;
         public Vector2 IsometricFacing => new Vector2(FacingDirection.x, FacingDirection.y * IsometricYScale);
         public bool IsMoving { get; private set; }
         public bool IsSprinting { get; private set; }
+        public bool IsMovementBlocked => _movementBlocked;
 
         private void Awake()
         {
@@ -60,6 +62,14 @@ namespace Clearance.Runtime
 
         private void FixedUpdate()
         {
+            if (_movementBlocked)
+            {
+                IsMoving = false;
+                IsSprinting = false;
+                _body.linearVelocity = Vector2.zero;
+                return;
+            }
+
             Vector2 rawInput = _hasInputOverride
                 ? _overrideMove
                 : (_moveAction != null ? _moveAction.ReadValue<Vector2>() : Vector2.zero);
@@ -85,6 +95,20 @@ namespace Clearance.Runtime
 
             float speed = IsSprinting ? SprintSpeed : WalkSpeed;
             _body.linearVelocity = new Vector2(direction.x, direction.y * IsometricYScale) * speed;
+        }
+
+        public void SetMovementBlocked(bool blocked)
+        {
+            _movementBlocked = blocked;
+            if (blocked)
+            {
+                IsMoving = false;
+                IsSprinting = false;
+                if (_body != null)
+                {
+                    _body.linearVelocity = Vector2.zero;
+                }
+            }
         }
 
         public void Configure(GameSession targetSession, InputActionAsset actions, SpriteRenderer visual = null)

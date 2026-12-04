@@ -43,7 +43,18 @@ namespace Clearance.Runtime
 
         public void Interact(InteractionContext context)
         {
-            bool pickedUpNow = context.Session.State.TryPickUpPrologueItem(itemKind);
+            RunState state = context.Session.State;
+            bool pickedUpNow = state.TryPickUpPrologueItem(itemKind);
+            if (pickedUpNow && itemKind == PrologueItemKind.ClearanceForm)
+            {
+                state.AcknowledgeObjective(ObjectiveIds.FillWaterBucket, "Fill the backyard water bucket", state.HasSavedWater);
+            }
+
+            if (pickedUpNow && state.HasClearanceForm && state.HasSchoolId && state.HasSavedWater)
+            {
+                state.AcknowledgeObjective(ObjectiveIds.HeadToSchool, "Head out for San Isidro High");
+            }
+
             string detail = pickedUpNow ? pickupMessage : afterPickupMessage;
             context.ReportFeedback($"{displayName}: {detail}");
         }

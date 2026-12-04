@@ -412,7 +412,7 @@ namespace Clearance.Editor
             Vector3 spawnPosition = grid.GetCellCenterWorld(new Vector3Int(5, 16, 0));
             GameObject playerObject = CreateIsometricPlayer(spawnPosition, assets.LunaSprite, litMaterial, session, inputActions, out PlayerInteractor interactor);
             CreateIsometricCamera(playerObject.transform, new Color(0.04f, 0.04f, 0.07f, 1f));
-            CreateDebugHud(session, interactor);
+            FilipinoUiBuilder.AttachGameHudToCurrentScene(session, interactor, playerObject.GetComponent<PlayerMotor>());
 
             FinalizeTilemaps(scene, floorTilemap, wallTilemap, wallCollider, wallComposite);
             EditorSceneManager.SaveScene(scene, HouseScenePath);
@@ -780,15 +780,22 @@ namespace Clearance.Editor
 
         private static void CreateSecondFloorProps(Transform root, Grid grid, IsoAssets assets, Material litMaterial, GameSession session)
         {
+            string[] morningPrepIds = { ObjectiveIds.FindClearanceForm, ObjectiveIds.FindSchoolId };
+            string[] morningPrepTexts = { "Find my Clearance Form", "Find my San Isidro ID" };
+            const string morningPrepRealization = "Luna: I should probably get ready for school. I should find my San Isidro ID and my Clearance Form.";
+
             CreateIsoProp("Bed", root, grid, new Vector3Int(2, 20, 0), assets.BedSprite, litMaterial, new Vector2(0.56f, 0.28f), "Luna's Bed", "Inspect Bed", "Ruffled sheets. After two weeks of nabati fever, your head finally feels clear.");
             CreateIsoProp("BedsideNightstand", root, grid, new Vector3Int(4, 21, 0), assets.NightstandSprite, litMaterial, new Vector2(0.42f, 0.22f), "Bedside Table", "Inspect Nightstand", "Warm amber lamp, empty paracetamol blister pack, and a glass of water.");
-            CreateIsoProp("Wardrobe", root, grid, new Vector3Int(1, 17, 0), assets.WardrobeSprite, litMaterial, new Vector2(0.46f, 0.24f), "Wooden Wardrobe", "Inspect Wardrobe", "Ironed white school blouse and navy skirt, ready for the last day of clearance.");
+            GameObject wardrobe = CreateIsoProp("Wardrobe", root, grid, new Vector3Int(1, 17, 0), assets.WardrobeSprite, litMaterial, new Vector2(0.46f, 0.24f), "Wooden Wardrobe", "Inspect Wardrobe", "Ironed white school blouse and navy skirt, ready for the last day of clearance.");
+            wardrobe.GetComponent<InspectableProp>().ConfigureObjectiveAcknowledgment(morningPrepIds, morningPrepTexts, morningPrepRealization);
             CreateIsoProp("LaundryBasket", root, grid, new Vector3Int(1, 14, 0), assets.LaundryBasketSprite, litMaterial, new Vector2(0.40f, 0.20f), "Laundry Hamper", "Inspect Hamper", "Fever-damp shirts from the last two weeks, folded neatly by Mama.");
             CreateIsoProp("BedroomFan", root, grid, new Vector3Int(3, 13, 0), assets.ElectricFanSprite, litMaterial, new Vector2(0.36f, 0.20f), "Electric Stand Fan", "Check Electric Fan", "Set to number one. Its quiet hum barely drowns out the rain on the roof.");
-            CreateIsoProp("StudyDesk", root, grid, new Vector3Int(7, 21, 0), assets.DeskSprite, litMaterial, new Vector2(0.56f, 0.28f), "Study Desk", "Inspect Study Desk", "Grade 12 reviewers and a dry ballpen. You left your Clearance Form on the spare study worktable and your ID downstairs by the foyer.");
+            GameObject studyDesk = CreateIsoProp("StudyDesk", root, grid, new Vector3Int(7, 21, 0), assets.DeskSprite, litMaterial, new Vector2(0.56f, 0.28f), "Study Desk", "Inspect Study Desk", "Grade 12 reviewers and a dry ballpen. You left your Clearance Form on the spare study worktable and your ID downstairs by the foyer.");
+            studyDesk.GetComponent<InspectableProp>().ConfigureObjectiveAcknowledgment(morningPrepIds, morningPrepTexts, morningPrepRealization);
             CreateIsoProp("StudyChair", root, grid, new Vector3Int(7, 19, 0), assets.ChairSprite, litMaterial, new Vector2(0.34f, 0.18f), "Study Chair", "Inspect Chair", "A worn wooden chair pushed back from the desk.");
             CreateIsoProp("BedroomBookshelf", root, grid, new Vector3Int(9, 21, 0), assets.BookshelfSprite, litMaterial, new Vector2(0.48f, 0.24f), "Bookshelf", "Inspect Bookshelf", "Grade 12 modules, Sampaguita notebooks, and a scholarship renewal folder.");
-            CreateIsoProp("SchoolBag_Baon", root, grid, new Vector3Int(8, 13, 0), assets.BagSprite, litMaterial, new Vector2(0.44f, 0.22f), "School Bag", "Check Bag & Mama's Baon", "Mama tucked a white handkerchief with rock salt inside. 'Ingat sa daan, anak.'");
+            GameObject schoolBag = CreateIsoProp("SchoolBag_Baon", root, grid, new Vector3Int(8, 13, 0), assets.BagSprite, litMaterial, new Vector2(0.44f, 0.22f), "School Bag", "Check School Bag", "Mama tucked a white handkerchief with rock salt inside. 'Ingat sa daan, anak.'");
+            schoolBag.GetComponent<InspectableProp>().ConfigureObjectiveAcknowledgment(morningPrepIds, morningPrepTexts, morningPrepRealization);
 
             CreateIsoProp("StudyRoomBookshelf", root, grid, new Vector3Int(2, 10, 0), assets.BookshelfSprite, litMaterial, new Vector2(0.48f, 0.24f), "Archive Bookshelf", "Inspect Bookshelf", "Old Grade 10 and 11 textbooks, binders, and folded yellow pad paper.");
             CreateIsoProp("StudyRoomCrates", root, grid, new Vector3Int(4, 10, 0), assets.GardenCrateSprite, litMaterial, new Vector2(0.48f, 0.24f), "Storage Boxes", "Inspect Boxes", "Labeled plastic bins holding typhoon supplies and old school uniforms.");
@@ -825,7 +832,7 @@ namespace Clearance.Editor
             CreateIsoProp("DadsKeepsakeBox", root, grid, new Vector3Int(12, 21, 0), assets.GardenCrateSprite, litMaterial, new Vector2(0.48f, 0.24f), "Sealed Keepsake Box", "Inspect Box", "Taped shut with Mama's neat handwriting on the lid: 'Papa's Things'. The rest of the room sits empty.");
 
             CreateIsoProp("MamasBed", root, grid, new Vector3Int(29, 20, 0), assets.BedSprite, litMaterial, new Vector2(0.56f, 0.28f), "Mama's Bed", "Inspect Mama's Bed", "Made tightly before 5:00 AM. Mama always leaves early for her morning shift.");
-            CreateIsoProp("MamasNightstand", root, grid, new Vector3Int(27, 21, 0), assets.NightstandSprite, litMaterial, new Vector2(0.42f, 0.22f), "Mama's Nightstand", "Read Mama's Note", "A folded note beside her alarm clock: 'Sinangag sa mesa, anak. Uwi ka agad.'");
+            CreateNotePickupProp("MamasNightstand", root, grid, new Vector3Int(27, 21, 0), assets.NightstandSprite, litMaterial, new Vector2(0.42f, 0.22f), session, InventoryNoteId.MamasNote, "Mama's Nightstand", "Pick Up Mama's Note", "A folded note beside her alarm clock: 'Sinangag sa mesa, anak. Uwi ka agad.' Tucked into Inventory.", "Inspect Nightstand", "Her alarm clock ticks quietly. You already tucked Mama's note into your inventory.");
             CreateIsoProp("MamasWardrobe", root, grid, new Vector3Int(24, 21, 0), assets.WardrobeSprite, litMaterial, new Vector2(0.46f, 0.24f), "Mama's Wardrobe", "Inspect Wardrobe", "Work blouses and a spare umbrella hanging neatly behind the door.");
             CreateIsoProp("MamasDesk", root, grid, new Vector3Int(30, 15, 0), assets.DeskSprite, litMaterial, new Vector2(0.54f, 0.26f), "Dresser & Vanity", "Inspect Vanity", "Comb, loose change for jeepney fare, and a small bottle of white flower oil.");
             CreateIsoProp("MamasChair", root, grid, new Vector3Int(28, 15, 0), assets.ChairSprite, litMaterial, new Vector2(0.34f, 0.18f), "Vanity Chair", "Inspect Chair", "Pushed neatly under Mama's dresser.");
@@ -843,7 +850,8 @@ namespace Clearance.Editor
             Vector3 secondFloorLanding = grid.GetCellCenterWorld(new Vector3Int(19, 6, 0));
             CreateStairProp("StairsUp", root, grid, new Vector3Int(x0 + 19, 14, 0), assets.StairsUpSprite, litMaterial, "Go Upstairs (2nd Floor)", "Heading upstairs to the 2nd floor.", secondFloorLanding);
 
-            CreateIsoProp("FrontDoor", root, grid, new Vector3Int(x0, 4, 0), assets.DoorSingleSprite, litMaterial, new Vector2(0.85f, 0.45f), "Front Door", "Leave for San Isidro High", "Make sure you have your Clearance Form, San Isidro ID, and water saved in the backyard timba before leaving.");
+            GameObject frontDoor = CreateIsoProp("FrontDoor", root, grid, new Vector3Int(x0, 4, 0), assets.DoorSingleSprite, litMaterial, new Vector2(0.85f, 0.45f), "Front Door", "Leave for San Isidro High", "Make sure you have your Clearance Form, San Isidro ID, and water saved in the backyard bucket before leaving.");
+            frontDoor.GetComponent<InspectableProp>().ConfigureObjectiveAcknowledgment(new[] { ObjectiveIds.FindClearanceForm, ObjectiveIds.FindSchoolId }, new[] { "Find my Clearance Form", "Find my San Isidro ID" }, "Luna: I cannot leave yet. I should find my San Isidro ID and my Clearance Form first.");
             CreateIsoProp("ShoeRack", root, grid, new Vector3Int(x0 + 2, 2, 0), assets.ShoeRackSprite, litMaterial, new Vector2(0.48f, 0.24f), "Shoe Rack", "Inspect Shoe Rack", "Polished black school shoes beside Mama's worn rubber slippers.");
             CreateProloguePickupProp(
                 "FoyerCabinet_SchoolId",
@@ -882,7 +890,7 @@ namespace Clearance.Editor
             CreateIsoProp("DownstairsCRBasin", root, grid, new Vector3Int(x0 + 16, 20, 0), assets.WashBasinSprite, litMaterial, new Vector2(0.46f, 0.22f), "Reserve Pail", "Inspect Basin", "Half-filled with reserve water in case the typhoon cuts the pipes.");
             CreateIsoProp("DownstairsCRCabinet", root, grid, new Vector3Int(x0 + 11, 18, 0), assets.HallCabinetSprite, litMaterial, new Vector2(0.44f, 0.22f), "Cleaning Cabinet", "Inspect Cabinet", "Bleach, rags, and spare rolls of tissue stacked on the lower shelf.");
 
-            CreateIsoProp("DiningTable_Bill", root, grid, new Vector3Int(x0 + 26, 7, 0), assets.DiningTableSprite, litMaterial, new Vector2(0.60f, 0.30f), "Dining Table", "Inspect Breakfast & Notice", "Covered plate of sinangag and egg beside a red-stamped Electric Bill Disconnection Notice.");
+            CreateNotePickupProp("DiningTable_Bill", root, grid, new Vector3Int(x0 + 26, 7, 0), assets.DiningTableSprite, litMaterial, new Vector2(0.60f, 0.30f), session, InventoryNoteId.ElectricBillNotice, "Dining Table", "Pick Up Electric Bill Notice", "Covered plate of sinangag and egg beside a red-stamped Electric Bill Disconnection Notice. Tucked the notice into Inventory.", "Inspect Dining Table", "A covered plate of sinangag and egg sits on the table. You already kept the disconnection notice.");
             CreateIsoProp("DiningChairWest", root, grid, new Vector3Int(x0 + 24, 7, 0), assets.ChairSprite, litMaterial, new Vector2(0.32f, 0.16f), "Dining Chair", "Inspect Chair", "Luna's usual seat at the dining table.");
             CreateIsoProp("DiningChairEast", root, grid, new Vector3Int(x0 + 28, 7, 0), assets.ChairSprite, litMaterial, new Vector2(0.32f, 0.16f), "Dining Chair", "Inspect Chair", "Mama's chair, tucked neatly under the table before she left.");
             CreateIsoProp("DiningChairSouth", root, grid, new Vector3Int(x0 + 26, 5, 0), assets.ChairSprite, litMaterial, new Vector2(0.32f, 0.16f), "Spare Dining Chair", "Inspect Chair", "An extra wooden dining chair facing the kitchen archway.");
@@ -900,7 +908,7 @@ namespace Clearance.Editor
             CreateIsoProp("GardenCrate", root, grid, new Vector3Int(x0 + 33, 17, 0), assets.GardenCrateSprite, litMaterial, new Vector2(0.48f, 0.24f), "Utility Crates", "Inspect Crates", "Empty detergent bottles and folded rags stacked under the eaves.");
             CreateIsoProp("BackyardPlantA", root, grid, new Vector3Int(x0 + 35, 18, 0), assets.PottedPlantSprite, litMaterial, new Vector2(0.42f, 0.22f), "Potted Sansevieria", "Inspect Plant", "Raindrops bead on the leaves along the backyard fence.");
             CreateIsoProp("PatioChair", root, grid, new Vector3Int(x0 + 34, 11, 0), assets.ChairSprite, litMaterial, new Vector2(0.36f, 0.18f), "Patio Chair", "Inspect Chair", "A plastic monobloc chair damp from the wind-blown drizzle.");
-            CreateIsoProp("WashBasin", root, grid, new Vector3Int(x0 + 39, 16, 0), assets.WashBasinSprite, litMaterial, new Vector2(0.48f, 0.24f), "Laundry Batya", "Inspect Wash Basin", "An overturned plastic batya waiting beside the outdoor faucet.");
+            CreateIsoProp("WashBasin", root, grid, new Vector3Int(x0 + 39, 16, 0), assets.WashBasinSprite, litMaterial, new Vector2(0.48f, 0.24f), "Wash Basin", "Inspect Wash Basin", "An overturned plastic batya waiting beside the outdoor faucet.");
             CreateWaterSavingProp(
                 "BackyardFaucet_Timba",
                 root,
@@ -910,10 +918,10 @@ namespace Clearance.Editor
                 litMaterial,
                 new Vector2(0.50f, 0.26f),
                 session,
-                "Faucet & Timba",
-                "Check Faucet & Timba",
-                "Fill Timba with Water",
-                "Inspect Full Timba",
+                "Faucet & Bucket",
+                "Check Faucet & Bucket",
+                "Fill Water Bucket",
+                "Inspect Full Bucket",
                 "Grab your Clearance Form first before saving water.",
                 "You fill the blue timba with water before another brownout hits. Cold rain drips from the eaves.",
                 "The blue timba is already filled to the brim.");
@@ -1117,6 +1125,28 @@ namespace Clearance.Editor
             GameObject prop = CreateIsoPropBase(objectName, parent, grid, cell, sprite, litMaterial, colliderSize);
             var waterInteractable = prop.AddComponent<WaterSavingInteractable>();
             waterInteractable.Configure(session, displayName, lockedPrompt, readyPrompt, completedPrompt, blockedMessage, savedMessage, alreadySavedMessage);
+            return prop;
+        }
+
+        private static GameObject CreateNotePickupProp(
+            string objectName,
+            Transform parent,
+            Grid grid,
+            Vector3Int cell,
+            Sprite sprite,
+            Material litMaterial,
+            Vector2 colliderSize,
+            GameSession session,
+            InventoryNoteId noteId,
+            string displayName,
+            string pickupPrompt,
+            string pickupMessage,
+            string afterPickupPrompt,
+            string afterPickupMessage)
+        {
+            GameObject prop = CreateIsoPropBase(objectName, parent, grid, cell, sprite, litMaterial, colliderSize);
+            var pickup = prop.AddComponent<NotePickupInteractable>();
+            pickup.Configure(session, noteId, displayName, pickupPrompt, pickupMessage, afterPickupPrompt, afterPickupMessage);
             return prop;
         }
 

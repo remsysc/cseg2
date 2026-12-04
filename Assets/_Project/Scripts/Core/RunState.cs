@@ -16,6 +16,7 @@ namespace Clearance.Core
         public const int TotalNotebookPages = 4;
 
         private readonly HashSet<NotebookPageId> notebookPages = new HashSet<NotebookPageId>();
+        private readonly HashSet<InventoryNoteId> collectedNotes = new HashSet<InventoryNoteId>();
         private readonly HashSet<KeepsakeId> keepsakes = new HashSet<KeepsakeId>();
         private readonly HashSet<RunFlag> flags = new HashSet<RunFlag>();
         private RunCheckpoint checkpoint;
@@ -25,6 +26,7 @@ namespace Clearance.Core
         public int Attention { get; private set; }
         public int Stamps { get; private set; }
         public WatcherState WatcherState { get; private set; }
+        public ObjectiveNotepadState Objectives { get; } = new ObjectiveNotepadState();
 
         public bool IsLate => ClockMinutes >= LateClockMinutes;
         public bool IsSprintUnlocked => Stamps >= 2;
@@ -34,6 +36,7 @@ namespace Clearance.Core
         public bool HasSavedWater => HasFlag(RunFlag.SavedWater);
         public bool CanSaveWater => HasClearanceForm && !HasSavedWater;
         public IReadOnlyCollection<NotebookPageId> NotebookPages => notebookPages;
+        public IReadOnlyCollection<InventoryNoteId> CollectedNotes => collectedNotes;
         public IReadOnlyCollection<KeepsakeId> Keepsakes => keepsakes;
         public IReadOnlyCollection<RunFlag> Flags => flags;
         public bool HasTrueEpilogue => ResolveEnding() == EndingType.Cleared && notebookPages.Count == TotalNotebookPages;
@@ -42,6 +45,9 @@ namespace Clearance.Core
         public event Action<int> AttentionChanged;
         public event Action<int, QuestStage> StampEarned;
         public event Action<RunFlag> FlagSet;
+        public event Action<InventoryNoteId> NoteCollected;
+        public event Action<NotebookPageId> NotebookPageCollected;
+        public event Action<KeepsakeId> KeepsakeAdded;
         public event Action ChaseTriggered;
         public event Action BecameLate;
 
@@ -125,12 +131,50 @@ namespace Clearance.Core
 
         public bool CollectNotebookPage(NotebookPageId pageId)
         {
-            return notebookPages.Add(pageId);
+            if (!notebookPages.Add(pageId))
+            {
+                return false;
+            }
+
+            NotebookPageCollected?.Invoke(pageId);
+            return true;
+        }
+
+        public bool CollectNote(InventoryNoteId noteId)
+        {
+            if (!collectedNotes.Add(noteId))
+            {
+                return false;
+            }
+
+            NoteCollected?.Invoke(noteId);
+            return true;
+        }
+
+        public bool HasNote(InventoryNoteId noteId)
+        {
+            return collectedNotes.Contains(noteId);
         }
 
         public bool AddKeepsake(KeepsakeId keepsakeId)
         {
-            return keepsakes.Add(keepsakeId);
+            if (!keepsakes.Add(keepsakeId))
+            {
+                return false;
+            }
+
+            KeepsakeAdded?.Invoke(keepsakeId);
+            return true;
+        }
+
+        public bool AcknowledgeObjective(string id, string text, bool alreadyCompleted = false)
+        {
+            return Objectives.TryAcknowledge(id, text, alreadyCompleted);
+        }
+
+        public bool CompleteObjective(string id)
+        {
+            return Objectives.TryComplete(id);
         }
 
         public bool SetFlag(RunFlag flag)
@@ -168,7 +212,17 @@ namespace Clearance.Core
                 _ => throw new ArgumentOutOfRangeException(nameof(item), item, "Unsupported prologue item.")
             };
 
-            return SetFlag(flag);
+            bool pickedUp = SetFlag(flag);
+            if (!pickedUp)
+            {
+                return false;
+            }
+
+            string objectiveId = item == PrologueItemKind.ClearanceForm
+                ? ObjectiveIds.FindClearanceForm
+                : ObjectiveIds.FindSchoolId;
+            Objectives.TryComplete(objectiveId);
+            return true;
         }
 
         public PrologueWaterSaveResult TrySaveWater()
@@ -184,6 +238,7 @@ namespace Clearance.Core
             }
 
             SetFlag(RunFlag.SavedWater);
+            Objectives.TryComplete(ObjectiveIds.FillWaterBucket);
             return PrologueWaterSaveResult.Saved;
         }
 
@@ -206,8 +261,10 @@ namespace Clearance.Core
                 Attention,
                 Stamps,
                 notebookPages,
+                collectedNotes,
                 keepsakes,
-                flags);
+                flags,
+                Objectives.Entries);
         }
 
         public void RestoreCheckpoint()
@@ -231,6 +288,12 @@ namespace Clearance.Core
                 notebookPages.Add(page);
             }
 
+            collectedNotes.Clear();
+            foreach (InventoryNoteId note in checkpoint.CollectedNotes)
+            {
+                collectedNotes.Add(note);
+            }
+
             keepsakes.Clear();
             foreach (KeepsakeId keepsake in checkpoint.Keepsakes)
             {
@@ -242,6 +305,8 @@ namespace Clearance.Core
             {
                 flags.Add(flag);
             }
+
+            Objectives.CopyFrom(checkpoint.Objectives);
 
             WatcherState = Stage >= QuestStage.Stamp3 ? WatcherState.Watching : WatcherState.Absent;
 
@@ -274,6 +339,8 @@ namespace Clearance.Core
 
         public RunSaveData ToSaveData()
         {
+            SerializeObjectives(Objectives.Entries, out string[] objIds, out string[] objTexts, out bool[] objCompleted);
+
             var data = new RunSaveData
             {
                 Stage = (int)Stage,
@@ -281,26 +348,39 @@ namespace Clearance.Core
                 Attention = Attention,
                 Stamps = Stamps,
                 NotebookPages = ToIntArray(notebookPages),
+                CollectedNotes = ToIntArray(collectedNotes),
                 Keepsakes = ToIntArray(keepsakes),
                 Flags = ToIntArray(flags),
+                ObjectiveIds = objIds,
+                ObjectiveTexts = objTexts,
+                ObjectiveCompleted = objCompleted,
                 HasCheckpoint = checkpoint != null
             };
 
             if (checkpoint != null)
             {
+                SerializeObjectives(checkpoint.Objectives, out string[] cpObjIds, out string[] cpObjTexts, out bool[] cpObjCompleted);
                 data.CheckpointStage = (int)checkpoint.Stage;
                 data.CheckpointClockMinutes = checkpoint.ClockMinutes;
                 data.CheckpointAttention = checkpoint.Attention;
                 data.CheckpointStamps = checkpoint.Stamps;
                 data.CheckpointNotebookPages = ToIntArray(checkpoint.NotebookPages);
+                data.CheckpointCollectedNotes = ToIntArray(checkpoint.CollectedNotes);
                 data.CheckpointKeepsakes = ToIntArray(checkpoint.Keepsakes);
                 data.CheckpointFlags = ToIntArray(checkpoint.Flags);
+                data.CheckpointObjectiveIds = cpObjIds;
+                data.CheckpointObjectiveTexts = cpObjTexts;
+                data.CheckpointObjectiveCompleted = cpObjCompleted;
             }
             else
             {
                 data.CheckpointNotebookPages = Array.Empty<int>();
+                data.CheckpointCollectedNotes = Array.Empty<int>();
                 data.CheckpointKeepsakes = Array.Empty<int>();
                 data.CheckpointFlags = Array.Empty<int>();
+                data.CheckpointObjectiveIds = Array.Empty<string>();
+                data.CheckpointObjectiveTexts = Array.Empty<string>();
+                data.CheckpointObjectiveCompleted = Array.Empty<bool>();
             }
 
             return data;
@@ -331,6 +411,14 @@ namespace Clearance.Core
                 }
             }
 
+            if (data.CollectedNotes != null)
+            {
+                foreach (int value in data.CollectedNotes)
+                {
+                    state.collectedNotes.Add((InventoryNoteId)value);
+                }
+            }
+
             if (data.Keepsakes != null)
             {
                 foreach (int value in data.Keepsakes)
@@ -347,6 +435,8 @@ namespace Clearance.Core
                 }
             }
 
+            state.Objectives.CopyFrom(DeserializeObjectives(data.ObjectiveIds, data.ObjectiveTexts, data.ObjectiveCompleted));
+
             if (data.HasCheckpoint)
             {
                 state.checkpoint = new RunCheckpoint(
@@ -355,8 +445,10 @@ namespace Clearance.Core
                     data.CheckpointAttention,
                     data.CheckpointStamps,
                     ConvertEnums<NotebookPageId>(data.CheckpointNotebookPages),
+                    ConvertEnums<InventoryNoteId>(data.CheckpointCollectedNotes),
                     ConvertEnums<KeepsakeId>(data.CheckpointKeepsakes),
-                    ConvertEnums<RunFlag>(data.CheckpointFlags));
+                    ConvertEnums<RunFlag>(data.CheckpointFlags),
+                    DeserializeObjectives(data.CheckpointObjectiveIds, data.CheckpointObjectiveTexts, data.CheckpointObjectiveCompleted));
             }
 
             return state;
@@ -426,6 +518,49 @@ namespace Clearance.Core
             foreach (int value in values)
             {
                 yield return (T)Enum.ToObject(typeof(T), value);
+            }
+        }
+
+        private static void SerializeObjectives(
+            IReadOnlyList<ObjectiveEntry> source,
+            out string[] ids,
+            out string[] texts,
+            out bool[] completed)
+        {
+            if (source == null || source.Count == 0)
+            {
+                ids = Array.Empty<string>();
+                texts = Array.Empty<string>();
+                completed = Array.Empty<bool>();
+                return;
+            }
+
+            ids = new string[source.Count];
+            texts = new string[source.Count];
+            completed = new bool[source.Count];
+            for (int i = 0; i < source.Count; i++)
+            {
+                ids[i] = source[i].Id;
+                texts[i] = source[i].Text;
+                completed[i] = source[i].IsCompleted;
+            }
+        }
+
+        private static IEnumerable<ObjectiveEntry> DeserializeObjectives(string[] ids, string[] texts, bool[] completed)
+        {
+            if (ids == null || texts == null)
+            {
+                yield break;
+            }
+
+            int count = Math.Min(ids.Length, texts.Length);
+            for (int i = 0; i < count; i++)
+            {
+                bool isDone = completed != null && i < completed.Length && completed[i];
+                if (!string.IsNullOrWhiteSpace(ids[i]) && !string.IsNullOrWhiteSpace(texts[i]))
+                {
+                    yield return new ObjectiveEntry(ids[i], texts[i], isDone);
+                }
             }
         }
     }
