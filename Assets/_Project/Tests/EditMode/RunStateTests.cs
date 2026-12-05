@@ -301,5 +301,48 @@ namespace Clearance.Tests.EditMode
             Assert.That(restored.HasSchoolId, Is.True);
             Assert.That(restored.HasSavedWater, Is.True);
         }
+
+        [Test]
+        public void BriefBrownoutEventFiresOnceOnClearancePickupOnly()
+        {
+            var state = new RunState();
+            int brownoutCount = 0;
+            state.BriefBrownoutTriggered += () => brownoutCount++;
+
+            state.TryPickUpPrologueItem(PrologueItemKind.SchoolId);
+            Assert.That(brownoutCount, Is.EqualTo(0));
+
+            state.TryPickUpPrologueItem(PrologueItemKind.ClearanceForm);
+            Assert.That(brownoutCount, Is.EqualTo(1));
+
+            state.TryPickUpPrologueItem(PrologueItemKind.ClearanceForm);
+            Assert.That(brownoutCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void BrownoutFlickerStateDipsAndRecoversDeterministically()
+        {
+            var flicker = new BrownoutFlickerState();
+            Assert.That(flicker.IsActive, Is.False);
+            Assert.That(flicker.HasTriggered, Is.False);
+            Assert.That(flicker.ElectricLightMultiplier, Is.EqualTo(1f));
+            Assert.That(flicker.AmbientLightMultiplier, Is.EqualTo(1f));
+
+            flicker.Trigger();
+            Assert.That(flicker.IsActive, Is.True);
+            Assert.That(flicker.HasTriggered, Is.True);
+            Assert.That(flicker.ElectricLightMultiplier, Is.LessThan(0.25f));
+            Assert.That(flicker.AmbientLightMultiplier, Is.LessThan(0.9f));
+
+            flicker.Tick(0.60f);
+            Assert.That(flicker.IsActive, Is.True);
+            Assert.That(flicker.ElectricLightMultiplier, Is.LessThan(0.05f));
+            Assert.That(flicker.AmbientLightMultiplier, Is.LessThan(0.55f));
+
+            flicker.Tick(BrownoutFlickerState.TotalDurationSeconds);
+            Assert.That(flicker.IsActive, Is.False);
+            Assert.That(flicker.ElectricLightMultiplier, Is.EqualTo(1f));
+            Assert.That(flicker.AmbientLightMultiplier, Is.EqualTo(1f));
+        }
     }
 }

@@ -3,6 +3,7 @@ using Clearance.Core;
 using Clearance.Runtime;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.TestTools;
 
 namespace Clearance.Tests.PlayMode
@@ -245,7 +246,7 @@ namespace Clearance.Tests.PlayMode
                 "Check Faucet & Timba",
                 "Fill Timba with Water",
                 "Inspect Full Timba",
-                "Grab your Clearance Form first before saving water.",
+                "Mama's blue timba sits beside the faucet. The water pressure is steady for now.",
                 "You fill the blue timba with water.",
                 "The blue timba is already filled.");
 
@@ -270,7 +271,8 @@ namespace Clearance.Tests.PlayMode
             Assert.That(water.Prompt, Is.EqualTo("Check Faucet & Timba"));
             Assert.That(interactor.TryInteract(), Is.True);
             Assert.That(session.State.HasSavedWater, Is.False);
-            Assert.That(interactor.LastFeedback, Does.Contain("Clearance Form first"));
+            Assert.That(interactor.LastFeedback, Does.Contain("steady for now"));
+            Assert.That(interactor.LastFeedback, Does.Not.Contain("Clearance"));
 
             motor.transform.position = new Vector3(0.9f, 0f, 0f);
             motor.SetInputOverride(Vector2.right, false);
@@ -295,6 +297,70 @@ namespace Clearance.Tests.PlayMode
 
             Assert.That(interactor.TryInteract(), Is.True);
             Assert.That(interactor.LastFeedback, Does.Contain("already filled"));
+        }
+
+        [UnityTest]
+        public IEnumerator ClearancePickupTriggersHouseBrownoutLightFlickerAndRecovery()
+        {
+            var lampObject = new GameObject("TestElectricLamp");
+            lampObject.transform.SetParent(root.transform);
+            var electricLight = lampObject.AddComponent<Light2D>();
+            electricLight.lightType = Light2D.LightType.Point;
+            electricLight.intensity = 1.0f;
+
+            var globalObject = new GameObject("TestAmbientLight");
+            globalObject.transform.SetParent(root.transform);
+            var ambientLight = globalObject.AddComponent<Light2D>();
+            ambientLight.lightType = Light2D.LightType.Global;
+            ambientLight.intensity = 0.5f;
+
+            var lightingRoot = new GameObject("TestLighting2D");
+            lightingRoot.transform.SetParent(root.transform);
+            var brownoutController = lightingRoot.AddComponent<HouseBrownoutController>();
+            brownoutController.Configure(session, new[] { electricLight }, new[] { ambientLight });
+
+            var clearanceObject = new GameObject("BrownoutClearanceProp");
+            clearanceObject.transform.SetParent(root.transform);
+            clearanceObject.transform.position = new Vector3(1.8f, 0f, 0f);
+            var clearanceCollider = clearanceObject.AddComponent<BoxCollider2D>();
+            clearanceCollider.size = new Vector2(0.8f, 0.8f);
+            var clearancePickup = clearanceObject.AddComponent<PrologueItemPickup>();
+            clearancePickup.Configure(
+                session,
+                PrologueItemKind.ClearanceForm,
+                "Spare Worktable",
+                "Pick Up Clearance Form",
+                "Picked up Clearance Form. The house lights flicker and dip in a brief brownout.",
+                "Inspect Worktable",
+                "Already took Clearance Form.");
+
+            yield return new WaitForFixedUpdate();
+
+            Assert.That(brownoutController.IsBrownoutActive, Is.False);
+            Assert.That(electricLight.intensity, Is.EqualTo(1.0f).Within(0.001f));
+            Assert.That(ambientLight.intensity, Is.EqualTo(0.5f).Within(0.001f));
+
+            motor.transform.position = new Vector3(0.8f, 0f, 0f);
+            motor.SetInputOverride(Vector2.right, false);
+            yield return new WaitForFixedUpdate();
+            motor.SetInputOverride(Vector2.zero, false);
+            yield return new WaitForFixedUpdate();
+
+            Assert.That(interactor.TryInteract(), Is.True);
+            Assert.That(brownoutController.IsBrownoutActive, Is.True);
+            Assert.That(electricLight.intensity, Is.LessThan(0.25f));
+            Assert.That(ambientLight.intensity, Is.LessThan(0.45f));
+
+            float waited = 0f;
+            while (brownoutController.IsBrownoutActive && waited < 4f)
+            {
+                waited += Time.deltaTime;
+                yield return null;
+            }
+
+            Assert.That(brownoutController.IsBrownoutActive, Is.False);
+            Assert.That(electricLight.intensity, Is.EqualTo(1.0f).Within(0.01f));
+            Assert.That(ambientLight.intensity, Is.EqualTo(0.5f).Within(0.01f));
         }
     }
 }
