@@ -335,6 +335,49 @@ namespace Clearance.Tests.PlayMode
             Assert.That(clockBeatText.text, Is.EqualTo("7:20 AM"));
         }
 
+        [UnityTest]
+        public IEnumerator MultiBeatDialogueAdvancesThroughSeparateSpeakersBeforeClosing()
+        {
+            yield return null;
+
+            var beats = new[]
+            {
+                new DialogueBeat("Spare Worktable", "Picked up your tattered Clearance Form."),
+                new DialogueBeat("Luna", "The power is unstable..."),
+                new DialogueBeat("Luna", "I should fill the backyard water bucket before the pipes lose pressure.")
+            };
+
+            hud.OpenDialogueSequence(beats);
+            yield return null;
+
+            Assert.That(dialogueRoot.activeSelf, Is.True);
+            Assert.That(dialogueSpeaker.text, Is.EqualTo("Spare Worktable"));
+            Assert.That(dialogueBody.text, Is.EqualTo("Picked up your tattered Clearance Form."));
+
+            hud.AdvanceDialogue();
+            hud.AdvanceDialogue();
+            yield return null;
+
+            Assert.That(dialogueRoot.activeSelf, Is.True);
+            Assert.That(dialogueSpeaker.text, Is.EqualTo("Luna"));
+            Assert.That(dialogueBody.text, Is.EqualTo("The power is unstable..."));
+
+            hud.AdvanceDialogue();
+            hud.AdvanceDialogue();
+            yield return null;
+
+            Assert.That(dialogueRoot.activeSelf, Is.True);
+            Assert.That(dialogueSpeaker.text, Is.EqualTo("Luna"));
+            Assert.That(dialogueBody.text, Is.EqualTo("I should fill the backyard water bucket before the pipes lose pressure."));
+
+            hud.AdvanceDialogue();
+            hud.AdvanceDialogue();
+            yield return null;
+
+            Assert.That(dialogueRoot.activeSelf, Is.False);
+            Assert.That(motor.IsMovementBlocked, Is.False);
+        }
+
         private static TMP_Text CreateLabel(Transform parent, string name)
         {
             var go = new GameObject(name);

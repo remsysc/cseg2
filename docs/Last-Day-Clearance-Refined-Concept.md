@@ -44,7 +44,7 @@ Group: Two Direction (3CS-B) · Working title (was *First Day Clearance*) · Eng
 | Inventory System | Traditional empty-at-start 4×3 grid inventory (`Tab` / `I`) holding all picked-up items, Clearance Form, and notes with zero uncollected hints |
 | Item Investigate | Interactable props (`InspectableProp`, `NotePickupInteractable`) surfacing environmental clues, lore descriptions, and dynamic gameplay objective acknowledgments |
 | Simple UI | English UI screens (Tagalog limited to dialogue/descriptions), minimal gameplay HUD (event-driven clock beat toast, interaction prompt, Attention vignette), Pause menu (`Resume`, `Inventory [Tab]`, `Objectives [O]`, audio sliders, `Quit to Title`), and a centered animated ballpen Objectives notepad modal with strikethrough and `< Prev` / `Next >` pagination |
-| Visual Novel Dialogues | Character speaker box, choices, and Taglish narrative beats |
+| Visual Novel Dialogues | Multi-beat sequential dialogue queue with per-beat speaker nameplates, typewriter reveal, choices, and Taglish narrative beats |
 
 ---
 
