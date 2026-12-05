@@ -77,6 +77,18 @@ namespace Clearance.Core
         }
     }
 
+    public readonly struct DialogueBeat
+    {
+        public string Speaker { get; }
+        public string Body { get; }
+
+        public DialogueBeat(string speaker, string body)
+        {
+            Speaker = speaker;
+            Body = body;
+        }
+    }
+
     public static class ClearanceUiPresenter
     {
         public static HudStatusSnapshot BuildStatus(RunState state)
@@ -259,6 +271,30 @@ namespace Clearance.Core
 
             speaker = "Luna";
             body = trimmed;
+        }
+
+        public static void ParseDialogueBeats(string rawFeedback, List<DialogueBeat> destination)
+        {
+            if (destination == null)
+            {
+                throw new ArgumentNullException(nameof(destination));
+            }
+
+            destination.Clear();
+            if (string.IsNullOrWhiteSpace(rawFeedback))
+            {
+                return;
+            }
+
+            string[] lines = rawFeedback.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                ParseDialogueFeedback(lines[i], out string speaker, out string body);
+                if (!string.IsNullOrWhiteSpace(body))
+                {
+                    destination.Add(new DialogueBeat(speaker, body));
+                }
+            }
         }
 
         private static string BuildClearanceDescription(RunState state)

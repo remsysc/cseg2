@@ -1,13 +1,17 @@
 using System;
+using System.Collections.Generic;
 
 namespace Clearance.Core
 {
     public sealed class UiNavigationState
     {
+        private readonly Queue<DialogueBeat> pendingDialogue = new Queue<DialogueBeat>();
+
         public UiOverlayMode Mode { get; private set; }
         public int SelectedItemIndex { get; private set; }
         public string DialogueSpeaker { get; private set; }
         public string DialogueBody { get; private set; }
+        public int PendingDialogueCount => pendingDialogue.Count;
         public float MasterVolume { get; private set; }
         public float MusicVolume { get; private set; }
         public float SfxVolume { get; private set; }
@@ -36,8 +40,49 @@ namespace Clearance.Core
                 return;
             }
 
+            pendingDialogue.Clear();
             DialogueSpeaker = string.IsNullOrWhiteSpace(speaker) ? "Luna" : speaker.Trim();
             DialogueBody = body.Trim();
+            Mode = UiOverlayMode.Dialogue;
+            StateChanged?.Invoke();
+        }
+
+        public void OpenDialogueSequence(IReadOnlyList<DialogueBeat> beats)
+        {
+            if (beats == null || beats.Count == 0)
+            {
+                return;
+            }
+
+            pendingDialogue.Clear();
+            bool openedFirst = false;
+            for (int i = 0; i < beats.Count; i++)
+            {
+                DialogueBeat beat = beats[i];
+                if (string.IsNullOrWhiteSpace(beat.Body))
+                {
+                    continue;
+                }
+
+                string normalizedSpeaker = string.IsNullOrWhiteSpace(beat.Speaker) ? "Luna" : beat.Speaker.Trim();
+                string normalizedBody = beat.Body.Trim();
+                if (!openedFirst)
+                {
+                    DialogueSpeaker = normalizedSpeaker;
+                    DialogueBody = normalizedBody;
+                    openedFirst = true;
+                }
+                else
+                {
+                    pendingDialogue.Enqueue(new DialogueBeat(normalizedSpeaker, normalizedBody));
+                }
+            }
+
+            if (!openedFirst)
+            {
+                return;
+            }
+
             Mode = UiOverlayMode.Dialogue;
             StateChanged?.Invoke();
         }
@@ -46,6 +91,15 @@ namespace Clearance.Core
         {
             if (Mode != UiOverlayMode.Dialogue)
             {
+                return;
+            }
+
+            if (pendingDialogue.Count > 0)
+            {
+                DialogueBeat next = pendingDialogue.Dequeue();
+                DialogueSpeaker = next.Speaker;
+                DialogueBody = next.Body;
+                StateChanged?.Invoke();
                 return;
             }
 
@@ -116,6 +170,7 @@ namespace Clearance.Core
 
             if (Mode == UiOverlayMode.Inventory || Mode == UiOverlayMode.Objectives || Mode == UiOverlayMode.Dialogue)
             {
+                pendingDialogue.Clear();
                 DialogueSpeaker = string.Empty;
                 DialogueBody = string.Empty;
                 Mode = UiOverlayMode.GameplayHud;
@@ -134,6 +189,7 @@ namespace Clearance.Core
                 return;
             }
 
+            pendingDialogue.Clear();
             DialogueSpeaker = string.Empty;
             DialogueBody = string.Empty;
             Mode = UiOverlayMode.GameplayHud;

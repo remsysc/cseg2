@@ -190,5 +190,43 @@ namespace Clearance.Tests.EditMode
             Assert.That(defaultSpeaker, Is.EqualTo("Luna"));
             Assert.That(defaultBody, Is.EqualTo("You fill the blue timba with water."));
         }
+
+        [Test]
+        public void DialogueSequenceStepsThroughSeparateBeatsAndClosesOnFinalDismiss()
+        {
+            var beats = new List<DialogueBeat>();
+            ClearanceUiPresenter.ParseDialogueBeats(
+                "Spare Worktable: Picked up your tattered Clearance Form.\nLuna: The power is unstable...\nLuna: I should fill the backyard water bucket.",
+                beats);
+
+            Assert.That(beats.Count, Is.EqualTo(3));
+            Assert.That(beats[0].Speaker, Is.EqualTo("Spare Worktable"));
+            Assert.That(beats[1].Speaker, Is.EqualTo("Luna"));
+            Assert.That(beats[1].Body, Is.EqualTo("The power is unstable..."));
+            Assert.That(beats[2].Speaker, Is.EqualTo("Luna"));
+            Assert.That(beats[2].Body, Is.EqualTo("I should fill the backyard water bucket."));
+
+            var nav = new UiNavigationState();
+            nav.OpenDialogueSequence(beats);
+            Assert.That(nav.Mode, Is.EqualTo(UiOverlayMode.Dialogue));
+            Assert.That(nav.DialogueSpeaker, Is.EqualTo("Spare Worktable"));
+            Assert.That(nav.PendingDialogueCount, Is.EqualTo(2));
+
+            nav.DismissDialogue();
+            Assert.That(nav.Mode, Is.EqualTo(UiOverlayMode.Dialogue));
+            Assert.That(nav.DialogueSpeaker, Is.EqualTo("Luna"));
+            Assert.That(nav.DialogueBody, Is.EqualTo("The power is unstable..."));
+            Assert.That(nav.PendingDialogueCount, Is.EqualTo(1));
+
+            nav.DismissDialogue();
+            Assert.That(nav.Mode, Is.EqualTo(UiOverlayMode.Dialogue));
+            Assert.That(nav.DialogueSpeaker, Is.EqualTo("Luna"));
+            Assert.That(nav.DialogueBody, Is.EqualTo("I should fill the backyard water bucket."));
+            Assert.That(nav.PendingDialogueCount, Is.EqualTo(0));
+
+            nav.DismissDialogue();
+            Assert.That(nav.Mode, Is.EqualTo(UiOverlayMode.GameplayHud));
+            Assert.That(nav.HasDialogue, Is.False);
+        }
     }
 }

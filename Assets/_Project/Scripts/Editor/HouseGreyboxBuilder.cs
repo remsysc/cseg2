@@ -799,7 +799,7 @@ namespace Clearance.Editor
 
             CreateIsoProp("StudyRoomBookshelf", root, grid, new Vector3Int(2, 10, 0), assets.BookshelfSprite, litMaterial, new Vector2(0.48f, 0.24f), "Archive Bookshelf", "Inspect Bookshelf", "Old Grade 10 and 11 textbooks, binders, and folded yellow pad paper.");
             CreateIsoProp("StudyRoomCrates", root, grid, new Vector3Int(4, 10, 0), assets.GardenCrateSprite, litMaterial, new Vector2(0.48f, 0.24f), "Storage Boxes", "Inspect Boxes", "Labeled plastic bins holding typhoon supplies and old school uniforms.");
-            CreateProloguePickupProp(
+            GameObject clearanceProp = CreateProloguePickupProp(
                 "StudyRoomTable_Clearance",
                 root,
                 grid,
@@ -811,9 +811,12 @@ namespace Clearance.Editor
                 PrologueItemKind.ClearanceForm,
                 "Spare Worktable",
                 "Pick Up Clearance Form",
-                "Picked up your tattered Clearance Form, yellowed and damp around the edges. The house lights flicker and dip in a brief brownout. Luna: The power is unstable—I should fill the backyard water bucket before the pipes lose pressure.",
+                "Picked up your tattered Clearance Form, yellowed and damp around the edges.",
                 "Inspect Worktable",
                 "Mama's sewing kit and neatly stacked household receipts. You already took your Clearance Form.");
+            clearanceProp.GetComponent<PrologueItemPickup>().ConfigureFollowUpDialogue(
+                "Luna: The power is unstable...",
+                "Luna: I should fill the backyard water bucket before the pipes lose pressure.");
             CreateIsoProp("StudyRoomChair", root, grid, new Vector3Int(7, 8, 0), assets.ChairSprite, litMaterial, new Vector2(0.34f, 0.18f), "Spare Chair", "Inspect Chair", "A wooden stool tucked beside the worktable.");
             CreateIsoProp("StudyRoomCabinet", root, grid, new Vector3Int(1, 6, 0), assets.HallCabinetSprite, litMaterial, new Vector2(0.44f, 0.22f), "Linen Cabinet", "Inspect Cabinet", "Extra blankets, towels, and plastic raincoats for rainy season mornings.");
             CreateIsoProp("StudyRoomLamp", root, grid, new Vector3Int(2, 3, 0), assets.FloorLampSprite, litMaterial, new Vector2(0.36f, 0.18f), "Corner Lamp", "Inspect Lamp", "A quiet reading lamp casting a soft warm pool across the spare room.");

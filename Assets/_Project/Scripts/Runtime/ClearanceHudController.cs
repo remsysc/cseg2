@@ -70,6 +70,7 @@ namespace Clearance.Runtime
 
         private readonly UiNavigationState navigation = new UiNavigationState();
         private readonly List<InventoryEntry> inventoryBuffer = new List<InventoryEntry>(12);
+        private readonly List<DialogueBeat> dialogueBeatBuffer = new List<DialogueBeat>(4);
 
         private Vector2 clockBeatRestPosition;
         private bool clockBeatRestCaptured;
@@ -238,6 +239,15 @@ namespace Clearance.Runtime
             StartDialogueTypewriter();
         }
 
+        public void OpenDialogueSequence(IReadOnlyList<DialogueBeat> beats)
+        {
+            navigation.OpenDialogueSequence(beats);
+            if (navigation.Mode == UiOverlayMode.Dialogue)
+            {
+                StartDialogueTypewriter();
+            }
+        }
+
         public void AdvanceDialogue()
         {
             if (navigation.Mode != UiOverlayMode.Dialogue)
@@ -252,6 +262,10 @@ namespace Clearance.Runtime
             }
 
             navigation.DismissDialogue();
+            if (navigation.Mode == UiOverlayMode.Dialogue)
+            {
+                StartDialogueTypewriter();
+            }
         }
 
         public void ToggleInventory()
@@ -731,8 +745,8 @@ namespace Clearance.Runtime
                 return;
             }
 
-            ClearanceUiPresenter.ParseDialogueFeedback(rawFeedback, out string speaker, out string body);
-            OpenDialogue(speaker, body);
+            ClearanceUiPresenter.ParseDialogueBeats(rawFeedback, dialogueBeatBuffer);
+            OpenDialogueSequence(dialogueBeatBuffer);
         }
 
         private void OnCloseOverlayClicked() => navigation.CloseOverlay();

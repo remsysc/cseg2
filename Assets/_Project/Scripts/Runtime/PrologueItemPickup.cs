@@ -10,6 +10,7 @@ namespace Clearance.Runtime
         [SerializeField] private string displayName = "Object";
         [SerializeField] private string pickupPrompt = "Pick Up Item";
         [SerializeField] private string pickupMessage = "Picked up item.";
+        [SerializeField] private string[] pickupFollowUpLines = new string[0];
         [SerializeField] private string afterPickupPrompt = "Inspect Object";
         [SerializeField] private string afterPickupMessage = "You already picked this up.";
 
@@ -32,8 +33,14 @@ namespace Clearance.Runtime
             displayName = propName;
             pickupPrompt = initialPrompt;
             pickupMessage = collectedMessage;
+            pickupFollowUpLines = new string[0];
             afterPickupPrompt = postPickupPrompt;
             afterPickupMessage = postPickupMessage;
+        }
+
+        public void ConfigureFollowUpDialogue(params string[] lines)
+        {
+            pickupFollowUpLines = lines ?? new string[0];
         }
 
         public bool CanInteract(InteractionContext context)
@@ -56,6 +63,13 @@ namespace Clearance.Runtime
             }
 
             string detail = pickedUpNow ? pickupMessage : afterPickupMessage;
+            if (pickedUpNow && pickupFollowUpLines != null && pickupFollowUpLines.Length > 0)
+            {
+                string combined = $"{displayName}: {detail}\n{string.Join("\n", pickupFollowUpLines)}";
+                context.ReportFeedback(combined);
+                return;
+            }
+
             context.ReportFeedback($"{displayName}: {detail}");
         }
 
