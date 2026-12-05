@@ -402,7 +402,7 @@ namespace Clearance.Editor
             BuildSecondFloor(floorTilemap, wallTilemap, assets);
             BuildFirstFloorAndBackyard(floorTilemap, wallTilemap, assets);
 
-            CreateLighting2D(grid);
+            CreateLighting2D(grid, session);
 
             var propsRoot = new GameObject("HouseProps");
             CreateSecondFloorProps(propsRoot.transform, grid, assets, litMaterial, session);
@@ -811,7 +811,7 @@ namespace Clearance.Editor
                 PrologueItemKind.ClearanceForm,
                 "Spare Worktable",
                 "Pick Up Clearance Form",
-                "Picked up your tattered Clearance Form, yellowed and damp around the edges.",
+                "Picked up your tattered Clearance Form, yellowed and damp around the edges. The house lights flicker and dip in a brief brownout. Luna: The power is unstable—I should fill the backyard water bucket before the pipes lose pressure.",
                 "Inspect Worktable",
                 "Mama's sewing kit and neatly stacked household receipts. You already took your Clearance Form.");
             CreateIsoProp("StudyRoomChair", root, grid, new Vector3Int(7, 8, 0), assets.ChairSprite, litMaterial, new Vector2(0.34f, 0.18f), "Spare Chair", "Inspect Chair", "A wooden stool tucked beside the worktable.");
@@ -922,7 +922,7 @@ namespace Clearance.Editor
                 "Check Faucet & Bucket",
                 "Fill Water Bucket",
                 "Inspect Full Bucket",
-                "Grab your Clearance Form first before saving water.",
+                "Mama's blue timba sits beside the faucet. The water pressure is steady for now.",
                 "You fill the blue timba with water before another brownout hits. Cold rain drips from the eaves.",
                 "The blue timba is already filled to the brim.");
             CreateIsoProp("BackyardPlantB", root, grid, new Vector3Int(x0 + 42, 18, 0), assets.PottedPlantSprite, litMaterial, new Vector2(0.42f, 0.22f), "Fence Planter", "Inspect Plant", "Wet clay pot darkened by steady morning drizzle.");
@@ -931,9 +931,11 @@ namespace Clearance.Editor
             CreateIsoProp("BackyardPlantD", root, grid, new Vector3Int(x0 + 42, 3, 0), assets.PottedPlantSprite, litMaterial, new Vector2(0.42f, 0.22f), "Corner Gumamela", "Inspect Bush", "Closed hibiscus buds heavy with pre-dawn rain.");
         }
 
-        private static void CreateLighting2D(Grid grid)
+        private static void CreateLighting2D(Grid grid, GameSession session)
         {
             var lightsRoot = new GameObject("Lighting2D");
+            var electricLights = new System.Collections.Generic.List<Light2D>();
+            var ambientLights = new System.Collections.Generic.List<Light2D>();
 
             var globalObject = new GameObject("Global Light 2D");
             globalObject.transform.SetParent(lightsRoot.transform);
@@ -941,28 +943,32 @@ namespace Clearance.Editor
             globalLight.lightType = Light2D.LightType.Global;
             globalLight.intensity = 0.46f;
             globalLight.color = new Color(0.50f, 0.56f, 0.72f, 1f);
+            ambientLights.Add(globalLight);
 
-            CreatePointLight("BedroomBedsideLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(4, 20, 0)), new Color(1.0f, 0.78f, 0.52f, 1f), 1.05f, 0.5f, 4.4f);
-            CreatePointLight("BedroomDeskLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(7, 20, 0)), new Color(1.0f, 0.84f, 0.58f, 1f), 0.90f, 0.4f, 3.8f);
-            CreatePointLight("BedroomWindowSpillLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(3, 21, 0)), new Color(0.54f, 0.68f, 0.88f, 1f), 0.45f, 0.3f, 2.8f);
-            CreatePointLight("StudyRoomLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(4, 6, 0)), new Color(0.98f, 0.80f, 0.56f, 1f), 0.85f, 0.45f, 4.4f);
-            CreatePointLight("HallwayGalleryLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(15, 15, 0)), new Color(0.92f, 0.80f, 0.64f, 1f), 0.78f, 0.55f, 5.4f);
-            CreatePointLight("DadsRoomWindowLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(15, 23, 0)), new Color(0.56f, 0.64f, 0.80f, 1f), 0.58f, 0.45f, 4.4f);
-            CreatePointLight("MamasBedroomLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(27, 17, 0)), new Color(1.0f, 0.80f, 0.56f, 1f), 0.92f, 0.55f, 5.2f);
-            CreatePointLight("StairwellLandingLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(19, 6, 0)), new Color(0.90f, 0.80f, 0.66f, 1f), 0.72f, 0.45f, 4.2f);
+            electricLights.Add(CreatePointLight("BedroomBedsideLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(4, 20, 0)), new Color(1.0f, 0.78f, 0.52f, 1f), 1.05f, 0.5f, 4.4f));
+            electricLights.Add(CreatePointLight("BedroomDeskLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(7, 20, 0)), new Color(1.0f, 0.84f, 0.58f, 1f), 0.90f, 0.4f, 3.8f));
+            ambientLights.Add(CreatePointLight("BedroomWindowSpillLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(3, 21, 0)), new Color(0.54f, 0.68f, 0.88f, 1f), 0.45f, 0.3f, 2.8f));
+            electricLights.Add(CreatePointLight("StudyRoomLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(4, 6, 0)), new Color(0.98f, 0.80f, 0.56f, 1f), 0.85f, 0.45f, 4.4f));
+            electricLights.Add(CreatePointLight("HallwayGalleryLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(15, 15, 0)), new Color(0.92f, 0.80f, 0.64f, 1f), 0.78f, 0.55f, 5.4f));
+            ambientLights.Add(CreatePointLight("DadsRoomWindowLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(15, 23, 0)), new Color(0.56f, 0.64f, 0.80f, 1f), 0.58f, 0.45f, 4.4f));
+            electricLights.Add(CreatePointLight("MamasBedroomLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(27, 17, 0)), new Color(1.0f, 0.80f, 0.56f, 1f), 0.92f, 0.55f, 5.2f));
+            electricLights.Add(CreatePointLight("StairwellLandingLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(19, 6, 0)), new Color(0.90f, 0.80f, 0.66f, 1f), 0.72f, 0.45f, 4.2f));
 
-            CreatePointLight("FoyerLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(64, 6, 0)), new Color(0.96f, 0.80f, 0.58f, 1f), 0.88f, 0.45f, 4.5f);
-            CreatePointLight("ParlorLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(64, 15, 0)), new Color(0.98f, 0.82f, 0.58f, 1f), 0.85f, 0.45f, 4.5f);
-            CreatePointLight("SalaFloorLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(74, 9, 0)), new Color(1.0f, 0.79f, 0.54f, 1f), 1.05f, 0.65f, 6.0f);
-            CreatePointLight("DownstairsCRLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(74, 20, 0)), new Color(0.76f, 0.88f, 0.96f, 1f), 0.82f, 0.45f, 4.2f);
-            CreatePointLight("DiningOverheadLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(86, 7, 0)), new Color(1.0f, 0.84f, 0.62f, 1f), 1.05f, 0.6f, 5.4f);
-            CreatePointLight("KitchenOverheadLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(86, 17, 0)), new Color(0.94f, 0.92f, 0.84f, 1f), 0.92f, 0.55f, 5.2f);
-            CreatePointLight("KitchenSinkWindowLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(88, 20, 0)), new Color(0.56f, 0.70f, 0.88f, 1f), 0.52f, 0.35f, 3.4f);
-            CreatePointLight("BackyardEaveLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(93, 7, 0)), new Color(0.95f, 0.78f, 0.55f, 1f), 0.62f, 0.35f, 3.6f);
-            CreatePointLight("BackyardDawnLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(99, 11, 0)), new Color(0.54f, 0.66f, 0.84f, 1f), 0.72f, 1.2f, 9.5f);
+            electricLights.Add(CreatePointLight("FoyerLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(64, 6, 0)), new Color(0.96f, 0.80f, 0.58f, 1f), 0.88f, 0.45f, 4.5f));
+            electricLights.Add(CreatePointLight("ParlorLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(64, 15, 0)), new Color(0.98f, 0.82f, 0.58f, 1f), 0.85f, 0.45f, 4.5f));
+            electricLights.Add(CreatePointLight("SalaFloorLampLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(74, 9, 0)), new Color(1.0f, 0.79f, 0.54f, 1f), 1.05f, 0.65f, 6.0f));
+            electricLights.Add(CreatePointLight("DownstairsCRLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(74, 20, 0)), new Color(0.76f, 0.88f, 0.96f, 1f), 0.82f, 0.45f, 4.2f));
+            electricLights.Add(CreatePointLight("DiningOverheadLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(86, 7, 0)), new Color(1.0f, 0.84f, 0.62f, 1f), 1.05f, 0.6f, 5.4f));
+            electricLights.Add(CreatePointLight("KitchenOverheadLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(86, 17, 0)), new Color(0.94f, 0.92f, 0.84f, 1f), 0.92f, 0.55f, 5.2f));
+            ambientLights.Add(CreatePointLight("KitchenSinkWindowLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(88, 20, 0)), new Color(0.56f, 0.70f, 0.88f, 1f), 0.52f, 0.35f, 3.4f));
+            electricLights.Add(CreatePointLight("BackyardEaveLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(93, 7, 0)), new Color(0.95f, 0.78f, 0.55f, 1f), 0.62f, 0.35f, 3.6f));
+            ambientLights.Add(CreatePointLight("BackyardDawnLight", lightsRoot.transform, grid.GetCellCenterWorld(new Vector3Int(99, 11, 0)), new Color(0.54f, 0.66f, 0.84f, 1f), 0.72f, 1.2f, 9.5f));
+
+            var brownoutController = lightsRoot.AddComponent<HouseBrownoutController>();
+            brownoutController.Configure(session, electricLights.ToArray(), ambientLights.ToArray());
         }
 
-        private static void CreatePointLight(string objectName, Transform parent, Vector3 position, Color color, float intensity, float innerRadius, float outerRadius)
+        private static Light2D CreatePointLight(string objectName, Transform parent, Vector3 position, Color color, float intensity, float innerRadius, float outerRadius)
         {
             var lightObject = new GameObject(objectName);
             lightObject.transform.SetParent(parent);
@@ -974,6 +980,7 @@ namespace Clearance.Editor
             light.pointLightInnerRadius = innerRadius;
             light.pointLightOuterRadius = outerRadius;
             light.falloffIntensity = 0.65f;
+            return light;
         }
 
         private static void CreateIsometricGrid(

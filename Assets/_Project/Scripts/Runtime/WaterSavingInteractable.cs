@@ -10,7 +10,7 @@ namespace Clearance.Runtime
         [SerializeField] private string lockedPrompt = "Check Faucet & Bucket";
         [SerializeField] private string readyPrompt = "Fill Water Bucket";
         [SerializeField] private string completedPrompt = "Inspect Full Bucket";
-        [SerializeField] private string requiresClearanceMessage = "Grab your Clearance Form first before saving water.";
+        [SerializeField] private string requiresClearanceMessage = "Mama's blue timba sits beside the faucet. The water pressure is steady for now.";
         [SerializeField] private string savedWaterMessage = "You fill the blue timba with water before another brownout hits. Cold rain drips from the eaves.";
         [SerializeField] private string alreadySavedMessage = "The blue timba is already filled to the brim.";
 

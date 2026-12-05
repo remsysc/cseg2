@@ -50,6 +50,7 @@ namespace Clearance.Core
         public event Action<KeepsakeId> KeepsakeAdded;
         public event Action ChaseTriggered;
         public event Action BecameLate;
+        public event Action BriefBrownoutTriggered;
 
         public RunState()
         {
@@ -222,6 +223,11 @@ namespace Clearance.Core
                 ? ObjectiveIds.FindClearanceForm
                 : ObjectiveIds.FindSchoolId;
             Objectives.TryComplete(objectiveId);
+            if (item == PrologueItemKind.ClearanceForm)
+            {
+                BriefBrownoutTriggered?.Invoke();
+            }
+
             return true;
         }
 
